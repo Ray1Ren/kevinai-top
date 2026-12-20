@@ -1,0 +1,981 @@
+{
+  "fps": 24,
+  "clock": "scene",
+  "version": "spring-106-third-choice2-v1",
+  "status": "locked_third_cut_15clips",
+  "author": "镜中缘编剧与门禁审片（Neon）",
+  "date": "2026-12-20T21:54:00+08:00",
+  "directorManifestSha256": "afe03cb684ff23a5cda3139967a08bbf55f4d8a11926213b78ff0837c4b1929d",
+  "editManifestSha256": "85b0d50c1a35451cb5f1fb4d817c4fc2ba6996a07ba5fc46c860bc714277ed47",
+  "pauseDisplayRule": "所有互动停帧与热点（main-order f1187 赏喜吏、f1790 应掌柜、f2886 接过酒杯、f3747 正庭应名刺，interlude-listen f1593 落瓣候答，outro-rain f115 带走诗笺）及齐贺后自动回礼起帧（main-order f2808，无停帧按钮）均保证无字幕激活（前句 endFrame <= 停帧 < 后句 startFrame）；tip-none.mp4 与 outro-rain.mp4 全片无对白输出空数组 []；JSON 源保留正字与完整标点，原生显示层按 UI3 规则仅剥离句末 [，。、；：！？] 并保留后引号与句中标点；玩家手动暂停播放时保持当前帧字幕静显不闪烁。",
+  "lockNote": "《镜花缘》第一场第三剪 15 片全量编剧终签锁定（24fps scene clock，共 147 条字幕）。与第二剪相比仅更新 main-order.mp4（b2ce8761，3809 帧：新增站姿全景掌柜四段＋正庭 f2212–2330 TellTang 始终面向唐说完两句并更换 223 个 AAC 包 f2216.4–2330.1＋Y02r/Y03r 始终对唐与面向唐举杯）、interlude-listen.mp4（164cc1ac，1653 帧：头 49 帧换无管事捧帖中性过廊、整删原 [289,325) 36 帧、第 2 句收至 f289、后 25 句统一前移 36 帧），并新增 reply-d.mp4（35aa936e，172 帧：答应亲事 3 条字幕与单帖入袖、管事空手喜揖、零双帖）；其余 12 片与第二剪逐字节一致。正庭 card_reply 正式二选为 reply-d（答应亲事）与 reply-c（拒绝亲事），reply-a/reply-b 仅保留兼容历史存档。",
+  "diffVsBaseCues": [
+    {
+      "file": "main-order.mp4",
+      "index": 17,
+      "baseCues": [
+        1046,
+        1074
+      ],
+      "final": [
+        1046,
+        1076
+      ],
+      "text": "官运亨通！",
+      "reason": "逐帧 RMS 实测「通！」强尾音延至 f1074(-20dB)/f1075(-29dB)，f1076(-48dB) 落静；尾帧延 2 帧至 1076，距下句 f1093 仍有 17 帧净空。"
+    },
+    {
+      "file": "main-order.mp4",
+      "index": 50,
+      "baseCues": [
+        2735,
+        2777
+      ],
+      "final": [
+        2735,
+        2779
+      ],
+      "text": "咱们合该敬唐探花！",
+      "reason": "逐帧 RMS 实测「花！」尾音延至 f2777(-18dB)/f2778(-31dB)，f2779(-46dB) 落静；尾帧延 2 帧至 2779，距齐贺 f2783 仍留 4 帧净空。"
+    },
+    {
+      "file": "main-order.mp4",
+      "index": 62,
+      "baseCues": [
+        3436,
+        3450
+      ],
+      "final": [
+        3436,
+        3452
+      ],
+      "text": "好家伙，",
+      "reason": "Jest 新段逐帧 RMS 实测「伙」尾音在 f3451(-33dB) 收口、f3452(-37dB) 落静；尾帧延 2 帧至 3452，距下句 f3465 留 13 帧净空。"
+    },
+    {
+      "file": "q2C.mp4",
+      "index": 3,
+      "baseCues": [
+        193,
+        219
+      ],
+      "final": [
+        199,
+        219
+      ],
+      "text": "唐兄好气魄。",
+      "reason": "实听与逐帧 RMS 核验：旧 C 后半段接至 f174 后，f193–f198 为 -44 至 -51 dB 静默，崔实声起于 f199(-33dB)/f200(-18dB)，原 f193 提前 6 帧抢跑，校为 [199,219)。"
+    },
+    {
+      "file": "q2C.mp4",
+      "index": 4,
+      "baseCues": [
+        227,
+        259
+      ],
+      "final": [
+        233,
+        255
+      ],
+      "text": "这话小弟记下了，",
+      "reason": "实听与逐帧 RMS 核验：f227–f232 为 -53 至 -46 dB 静默，实声起于 f233(-40dB)/f234(-18dB) 并于 f253 收尾，其后 f254–f262 为 9 帧纯停顿(-45 至 -47 dB)，校为 [233,255)。"
+    },
+    {
+      "file": "q2C.mp4",
+      "index": 5,
+      "baseCues": [
+        259,
+        272
+      ],
+      "final": [
+        263,
+        274
+      ],
+      "text": "告辞。",
+      "reason": "实听与逐帧 RMS 核验：f259–f262 仍处停顿(-44 至 -47 dB)，「告」起于 f263(-33dB)/f264(-20dB)，「辞」尾音收至 f273(-37dB)、f274(-43dB) 落静，校为 [263,274)。"
+    }
+  ],
+  "uiCopy": {
+    "nav.subtitles": "字幕",
+    "nav.subtitlesOn": "关闭字幕",
+    "nav.subtitlesOff": "开启字幕",
+    "a11y.subtitlesButtonOn": "字幕，已开启",
+    "a11y.subtitlesButtonOff": "字幕，已关闭",
+    "a11y.subtitlesRegion": "对白字幕",
+    "status.subtitlesOn": "已开启字幕",
+    "status.subtitlesOff": "已关闭字幕",
+    "shortcutNote": "右上角随身册旁置极简开关按钮「字幕」；如加键盘快捷键避开现有 a/b/c 与 1–3，可选 S 键（非抉择态与抉择态均不冲突）。"
+  },
+  "clipMeta": {
+    "main-order.mp4": {
+      "node": "main",
+      "frames": 3809,
+      "seconds": 158.708333,
+      "sha256": "93cef0d044a11e6a25c148253cf1330c3f1d1b39eb53df0805054285028a05fb",
+      "sourceGroup": "spring95"
+    },
+    "tip-silver.mp4": {
+      "node": "tip_silver",
+      "frames": 144,
+      "seconds": 6.0,
+      "sha256": "634183a6d1ebd5d5676f74f12756c4d383041f4700efc8c70ae7f08115303d3d",
+      "sourceGroup": "spring95"
+    },
+    "tip-coins.mp4": {
+      "node": "tip_coins",
+      "frames": 125,
+      "seconds": 5.208333,
+      "sha256": "b7c5dd1431bb80ca4ff85645ef1b4a8976af1dd0b569ceae9cf8f1a020d9572c",
+      "sourceGroup": "spring95"
+    },
+    "tip-none.mp4": {
+      "node": "tip_none",
+      "frames": 96,
+      "seconds": 4.0,
+      "sha256": "0a7069fd46929bd92a5bc6d0c83166bd11268a1d34814a2789dfa0a3463765c2",
+      "sourceGroup": "spring95"
+    },
+    "host-smile.mp4": {
+      "node": "host-smile",
+      "frames": 211,
+      "seconds": 8.791667,
+      "sha256": "7bc97765a14c05fae469beaa9bce8522c11aaf30e915b9eb0c62e58a5ab07149",
+      "sourceGroup": "spring95"
+    },
+    "host-wait.mp4": {
+      "node": "host-wait",
+      "frames": 203,
+      "seconds": 8.458333,
+      "sha256": "55f7f5fc5b935716f48ec5cd804124146ab9a27aa637dc7ff7f2c1a8e5ee596b",
+      "sourceGroup": "spring95"
+    },
+    "reply-a.mp4": {
+      "node": "reply-a",
+      "frames": 162,
+      "seconds": 6.75,
+      "sha256": "18640e1b5447efbeda22810e9213f4006dfae5af3dcba6402f60e400dda595c6",
+      "sourceGroup": "spring95"
+    },
+    "reply-b.mp4": {
+      "node": "reply-b",
+      "frames": 179,
+      "seconds": 7.458333,
+      "sha256": "ea52e34c4ce544a38af849e0928a65eaa7880f27c66a14f52c6f234dadbdf373",
+      "sourceGroup": "spring95"
+    },
+    "reply-c.mp4": {
+      "node": "reply-c",
+      "frames": 162,
+      "seconds": 6.75,
+      "sha256": "8922ef5ba23ad7a298381d2b3ea4f0d2660395d447757f6d72bde7204fa3f1b7",
+      "sourceGroup": "spring95"
+    },
+    "interlude-listen.mp4": {
+      "node": "interlude",
+      "frames": 1653,
+      "seconds": 68.875,
+      "sha256": "164cc1acf378423438afef3064587548ece4f85e4416823951e95e7f0bdaffa1",
+      "sourceGroup": "spring95"
+    },
+    "q2A-rim.mp4": {
+      "node": "q2A",
+      "frames": 369,
+      "seconds": 15.375,
+      "sha256": "0ffa7012dd99c80f1781f59862371028bd87f22c4efc43dc6af74c33ed0b3932",
+      "sourceGroup": "spring95"
+    },
+    "q2B.mp4": {
+      "node": "q2B",
+      "frames": 870,
+      "seconds": 36.25,
+      "sha256": "ed8d45ca97b92bd52ec373a057c14ebf25fdd615f62198d356725d40c05d38c5",
+      "sourceGroup": "spring95"
+    },
+    "q2C.mp4": {
+      "node": "q2C",
+      "frames": 463,
+      "seconds": 19.291667,
+      "sha256": "7c610038eb3f07e18780f14ea37b68a94baab4d3cae1564c73ebfe17252ab67f",
+      "sourceGroup": "spring95"
+    },
+    "outro-rain.mp4": {
+      "node": "outro",
+      "frames": 252,
+      "seconds": 10.5,
+      "sha256": "6ce98433529ffb78ea0bb87c506fd93ff28f53e316e9ef660cbbae5286378a61",
+      "sourceGroup": "spring95"
+    },
+    "reply-d.mp4": {
+      "node": "reply-d",
+      "frames": 172,
+      "seconds": 7.166667,
+      "sha256": "35aa936ea02e680bd0deb0cb4824a81a3db1b76af701eb3efc3304d6c1edb1aa",
+      "sourceGroup": "spring106"
+    }
+  },
+  "clips": {
+    "main-order.mp4": [
+      {
+        "startFrame": 168,
+        "endFrame": 184,
+        "text": "听说了没有？"
+      },
+      {
+        "startFrame": 190,
+        "endFrame": 238,
+        "text": "昨日圣人在洛城殿亲策，"
+      },
+      {
+        "startFrame": 238,
+        "endFrame": 276,
+        "text": "今早礼部刚张榜，"
+      },
+      {
+        "startFrame": 276,
+        "endFrame": 334,
+        "text": "破格亲赐了一位新科探花，"
+      },
+      {
+        "startFrame": 334,
+        "endFrame": 361,
+        "text": "年方三十，"
+      },
+      {
+        "startFrame": 361,
+        "endFrame": 411,
+        "text": "听说从岭南远道赶考，"
+      },
+      {
+        "startFrame": 411,
+        "endFrame": 447,
+        "text": "熬了整整十一年。"
+      },
+      {
+        "startFrame": 462,
+        "endFrame": 513,
+        "text": "今日城南进士春宴彩门，"
+      },
+      {
+        "startFrame": 513,
+        "endFrame": 556,
+        "text": "一早就挂满大红灯彩，"
+      },
+      {
+        "startFrame": 556,
+        "endFrame": 609,
+        "text": "连洛阳城里好几家大户管事，"
+      },
+      {
+        "startFrame": 609,
+        "endFrame": 639,
+        "text": "都揣着红线名刺，"
+      },
+      {
+        "startFrame": 639,
+        "endFrame": 675,
+        "text": "堵在门外抢婿呢。"
+      },
+      {
+        "startFrame": 777,
+        "endFrame": 837,
+        "text": "恭贺岭南唐探花步步高升！"
+      },
+      {
+        "startFrame": 837,
+        "endFrame": 895,
+        "text": "圣人洛城殿亲策前列，"
+      },
+      {
+        "startFrame": 895,
+        "endFrame": 930,
+        "text": "亲赐探花嘉名，"
+      },
+      {
+        "startFrame": 930,
+        "endFrame": 976,
+        "text": "满神都都传遍啦！"
+      },
+      {
+        "startFrame": 994,
+        "endFrame": 1046,
+        "text": "恭贺唐探花春风得意，"
+      },
+      {
+        "startFrame": 1046,
+        "endFrame": 1076,
+        "text": "官运亨通！"
+      },
+      {
+        "startFrame": 1093,
+        "endFrame": 1123,
+        "text": "多谢二位吉言，"
+      },
+      {
+        "startFrame": 1140,
+        "endFrame": 1168,
+        "text": "有劳跑这一趟！"
+      },
+      {
+        "startFrame": 1303,
+        "endFrame": 1356,
+        "text": "哎哟我的唐探花、唐大爷！"
+      },
+      {
+        "startFrame": 1363,
+        "endFrame": 1395,
+        "text": "老汉有眼不识泰山，"
+      },
+      {
+        "startFrame": 1400,
+        "endFrame": 1444,
+        "text": "前两天催房钱真该掌嘴！"
+      },
+      {
+        "startFrame": 1447,
+        "endFrame": 1492,
+        "text": "您住小店这半年的房钱、"
+      },
+      {
+        "startFrame": 1492,
+        "endFrame": 1518,
+        "text": "饭钱一文不收，"
+      },
+      {
+        "startFrame": 1518,
+        "endFrame": 1553,
+        "text": "往后您住到哪天，"
+      },
+      {
+        "startFrame": 1553,
+        "endFrame": 1587,
+        "text": "都算老汉孝敬的。"
+      },
+      {
+        "startFrame": 1610,
+        "endFrame": 1637,
+        "text": "不求别的，"
+      },
+      {
+        "startFrame": 1637,
+        "endFrame": 1663,
+        "text": "待您明日得空，"
+      },
+      {
+        "startFrame": 1663,
+        "endFrame": 1728,
+        "text": "赏脸给小店题块字匾挂门头上，"
+      },
+      {
+        "startFrame": 1728,
+        "endFrame": 1788,
+        "text": "老汉这辈子就风光够啦！"
+      },
+      {
+        "startFrame": 1807,
+        "endFrame": 1837,
+        "text": "掌柜的，快请起。"
+      },
+      {
+        "startFrame": 1844,
+        "endFrame": 1880,
+        "text": "您这一礼，我可还不起。"
+      },
+      {
+        "startFrame": 1890,
+        "endFrame": 1915,
+        "text": "等我回店再说。"
+      },
+      {
+        "startFrame": 2013,
+        "endFrame": 2038,
+        "text": "主角可算到了。"
+      },
+      {
+        "startFrame": 2050,
+        "endFrame": 2062,
+        "text": "诸位快看，"
+      },
+      {
+        "startFrame": 2075,
+        "endFrame": 2116,
+        "text": "这就是咱们这科最风光的"
+      },
+      {
+        "startFrame": 2121,
+        "endFrame": 2154,
+        "text": "唐以亭唐探花！"
+      },
+      {
+        "startFrame": 2223,
+        "endFrame": 2264,
+        "text": "唐兄，你还不知道吧？"
+      },
+      {
+        "startFrame": 2273,
+        "endFrame": 2326,
+        "text": "礼部几位主考亲口说的。"
+      },
+      {
+        "startFrame": 2331,
+        "endFrame": 2368,
+        "text": "圣人洛城殿亲策，"
+      },
+      {
+        "startFrame": 2376,
+        "endFrame": 2423,
+        "text": "一眼相中唐兄策论里那句"
+      },
+      {
+        "startFrame": 2423,
+        "endFrame": 2459,
+        "text": "「草木顺时而荣，"
+      },
+      {
+        "startFrame": 2459,
+        "endFrame": 2492,
+        "text": "政令顺民而安」，"
+      },
+      {
+        "startFrame": 2493,
+        "endFrame": 2548,
+        "text": "又赞他而立之年风姿清俊，"
+      },
+      {
+        "startFrame": 2548,
+        "endFrame": 2577,
+        "text": "兴起于前列，"
+      },
+      {
+        "startFrame": 2577,
+        "endFrame": 2627,
+        "text": "亲口赐了个「探花」嘉名，"
+      },
+      {
+        "startFrame": 2627,
+        "endFrame": 2681,
+        "text": "连御前掌诏的上官婉儿"
+      },
+      {
+        "startFrame": 2681,
+        "endFrame": 2708,
+        "text": "都点头称好。"
+      },
+      {
+        "startFrame": 2708,
+        "endFrame": 2735,
+        "text": "这头一杯，"
+      },
+      {
+        "startFrame": 2735,
+        "endFrame": 2779,
+        "text": "咱们合该敬唐探花！"
+      },
+      {
+        "startFrame": 2783,
+        "endFrame": 2806,
+        "text": "敬唐探花！"
+      },
+      {
+        "startFrame": 2834,
+        "endFrame": 2849,
+        "text": "谢过诸位！"
+      },
+      {
+        "startFrame": 2958,
+        "endFrame": 2985,
+        "text": "唐某敬诸位一杯。"
+      },
+      {
+        "startFrame": 3054,
+        "endFrame": 3081,
+        "text": "唐探花恕冒昧。"
+      },
+      {
+        "startFrame": 3088,
+        "endFrame": 3149,
+        "text": "我家老爷在洛水南岸有座三进新宅，"
+      },
+      {
+        "startFrame": 3162,
+        "endFrame": 3206,
+        "text": "早闻探花郎才貌双绝，"
+      },
+      {
+        "startFrame": 3206,
+        "endFrame": 3248,
+        "text": "府上小女年方二八，"
+      },
+      {
+        "startFrame": 3248,
+        "endFrame": 3277,
+        "text": "颇通诗书礼仪。"
+      },
+      {
+        "startFrame": 3278,
+        "endFrame": 3318,
+        "text": "不知探花郎今夜宴散，"
+      },
+      {
+        "startFrame": 3318,
+        "endFrame": 3370,
+        "text": "可愿移步府上饮一盏薄茶、"
+      },
+      {
+        "startFrame": 3370,
+        "endFrame": 3394,
+        "text": "叙叙清谈？"
+      },
+      {
+        "startFrame": 3436,
+        "endFrame": 3452,
+        "text": "好家伙，"
+      },
+      {
+        "startFrame": 3465,
+        "endFrame": 3492,
+        "text": "放榜才半个时辰，"
+      },
+      {
+        "startFrame": 3501,
+        "endFrame": 3546,
+        "text": "洛阳大户「榜下捉婿」的名刺"
+      },
+      {
+        "startFrame": 3551,
+        "endFrame": 3575,
+        "text": "都塞进春宴里啦！"
+      },
+      {
+        "startFrame": 3586,
+        "endFrame": 3610,
+        "text": "唐兄好福气，"
+      },
+      {
+        "startFrame": 3620,
+        "endFrame": 3672,
+        "text": "往后在神都连宅子都省得租了。"
+      }
+    ],
+    "tip-silver.mp4": [
+      {
+        "startFrame": 7,
+        "endFrame": 71,
+        "text": "来，这锭碎银赏二位喜吏吃酒！"
+      },
+      {
+        "startFrame": 94,
+        "endFrame": 122,
+        "text": "谢唐探花厚赏！"
+      }
+    ],
+    "tip-coins.mp4": [
+      {
+        "startFrame": 29,
+        "endFrame": 79,
+        "text": "这点铜钱给二位喜吏买热茶。"
+      }
+    ],
+    "tip-none.mp4": [],
+    "host-smile.mp4": [
+      {
+        "startFrame": 10,
+        "endFrame": 30,
+        "text": "掌柜的快请起！"
+      },
+      {
+        "startFrame": 45,
+        "endFrame": 68,
+        "text": "这份喜气我领了，"
+      },
+      {
+        "startFrame": 80,
+        "endFrame": 115,
+        "text": "喜果劳您先带回小店。"
+      },
+      {
+        "startFrame": 127,
+        "endFrame": 147,
+        "text": "房钱承您情，"
+      },
+      {
+        "startFrame": 154,
+        "endFrame": 185,
+        "text": "明早我就去给您题匾！"
+      }
+    ],
+    "host-wait.mp4": [
+      {
+        "startFrame": 14,
+        "endFrame": 33,
+        "text": "掌柜的快请起。"
+      },
+      {
+        "startFrame": 48,
+        "endFrame": 81,
+        "text": "喜果我不能收，请带回去。"
+      },
+      {
+        "startFrame": 96,
+        "endFrame": 142,
+        "text": "这半年房钱照旧一文不少，"
+      },
+      {
+        "startFrame": 148,
+        "endFrame": 173,
+        "text": "字匾也实在不敢题。"
+      }
+    ],
+    "reply-a.mp4": [
+      {
+        "startFrame": 11,
+        "endFrame": 46,
+        "text": "管事美意唐某心领，"
+      },
+      {
+        "startFrame": 55,
+        "endFrame": 114,
+        "text": "只是家里早有贤妻幼女在岭南盼着，"
+      },
+      {
+        "startFrame": 114,
+        "endFrame": 142,
+        "text": "名刺万不敢收。"
+      }
+    ],
+    "reply-b.mp4": [
+      {
+        "startFrame": 18,
+        "endFrame": 49,
+        "text": "诸位抬爱太过了，"
+      },
+      {
+        "startFrame": 49,
+        "endFrame": 79,
+        "text": "告身还没用印，"
+      },
+      {
+        "startFrame": 79,
+        "endFrame": 111,
+        "text": "哪当得起这般排场。"
+      },
+      {
+        "startFrame": 122,
+        "endFrame": 145,
+        "text": "唐某早已成家，"
+      },
+      {
+        "startFrame": 145,
+        "endFrame": 167,
+        "text": "管事请回。"
+      }
+    ],
+    "reply-c.mp4": [
+      {
+        "startFrame": 24,
+        "endFrame": 39,
+        "text": "管事且回，"
+      },
+      {
+        "startFrame": 51,
+        "endFrame": 83,
+        "text": "我河源家中九岁闺女"
+      },
+      {
+        "startFrame": 91,
+        "endFrame": 130,
+        "text": "还等着爹带洛阳诗笺回去呢。"
+      }
+    ],
+    "interlude-listen.mp4": [
+      {
+        "startFrame": 185,
+        "endFrame": 249,
+        "text": "十一年。青衫磨破了七件，"
+      },
+      {
+        "startFrame": 256,
+        "endFrame": 289,
+        "text": "总算换回这一身绿袍。"
+      },
+      {
+        "startFrame": 316,
+        "endFrame": 360,
+        "text": "唐兄怎么偷跑出来吹风啦？"
+      },
+      {
+        "startFrame": 360,
+        "endFrame": 397,
+        "text": "里头还有几位同科"
+      },
+      {
+        "startFrame": 397,
+        "endFrame": 437,
+        "text": "等着向你讨教策论呢！"
+      },
+      {
+        "startFrame": 437,
+        "endFrame": 486,
+        "text": "快，同小弟再干一杯，"
+      },
+      {
+        "startFrame": 494,
+        "endFrame": 521,
+        "text": "往后进了馆阁"
+      },
+      {
+        "startFrame": 521,
+        "endFrame": 560,
+        "text": "可别忘了拉扯咱们。"
+      },
+      {
+        "startFrame": 584,
+        "endFrame": 613,
+        "text": "周兄太客气了，"
+      },
+      {
+        "startFrame": 620,
+        "endFrame": 648,
+        "text": "告身还没领到手，"
+      },
+      {
+        "startFrame": 648,
+        "endFrame": 675,
+        "text": "谈什么进馆阁。"
+      },
+      {
+        "startFrame": 681,
+        "endFrame": 702,
+        "text": "来，同饮。"
+      },
+      {
+        "startFrame": 787,
+        "endFrame": 819,
+        "text": "唐兄岭南远来，"
+      },
+      {
+        "startFrame": 819,
+        "endFrame": 885,
+        "text": "硬生生压过咱们关中一众世家子弟，"
+      },
+      {
+        "startFrame": 895,
+        "endFrame": 924,
+        "text": "方才满庭贺喜、"
+      },
+      {
+        "startFrame": 924,
+        "endFrame": 969,
+        "text": "连洛阳大户都抢着递名刺，"
+      },
+      {
+        "startFrame": 969,
+        "endFrame": 999,
+        "text": "确实叫小弟汗颜。"
+      },
+      {
+        "startFrame": 1005,
+        "endFrame": 1057,
+        "text": "不过席上几位前辈闲聊，"
+      },
+      {
+        "startFrame": 1057,
+        "endFrame": 1101,
+        "text": "倒让小弟生出一桩佩服。"
+      },
+      {
+        "startFrame": 1159,
+        "endFrame": 1234,
+        "text": "听说唐兄早年二十出头就爱游历，"
+      },
+      {
+        "startFrame": 1234,
+        "endFrame": 1294,
+        "text": "弘道年间在长安住了好些日子，"
+      },
+      {
+        "startFrame": 1294,
+        "endFrame": 1356,
+        "text": "连当时名动两京的几位大才子，"
+      },
+      {
+        "startFrame": 1356,
+        "endFrame": 1408,
+        "text": "都曾与唐兄曲江把酒结交。"
+      },
+      {
+        "startFrame": 1408,
+        "endFrame": 1436,
+        "text": "如今高居前列，"
+      },
+      {
+        "startFrame": 1436,
+        "endFrame": 1468,
+        "text": "将来吏部填履历，"
+      },
+      {
+        "startFrame": 1468,
+        "endFrame": 1494,
+        "text": "这段长安旧游，"
+      },
+      {
+        "startFrame": 1494,
+        "endFrame": 1530,
+        "text": "唐兄打算怎么写呢？"
+      }
+    ],
+    "q2A-rim.mp4": [
+      {
+        "startFrame": 41,
+        "endFrame": 74,
+        "text": "二十出头客居长安，"
+      },
+      {
+        "startFrame": 74,
+        "endFrame": 120,
+        "text": "不过文会诗酒泛泛之交，"
+      },
+      {
+        "startFrame": 120,
+        "endFrame": 152,
+        "text": "早散在风里了。"
+      },
+      {
+        "startFrame": 160,
+        "endFrame": 202,
+        "text": "今日只谢圣恩、赏春酒，"
+      },
+      {
+        "startFrame": 202,
+        "endFrame": 218,
+        "text": "请。"
+      }
+    ],
+    "q2B.mp4": [
+      {
+        "startFrame": 41,
+        "endFrame": 66,
+        "text": "崔兄消息灵通，"
+      },
+      {
+        "startFrame": 74,
+        "endFrame": 102,
+        "text": "唐某离长安八年，"
+      },
+      {
+        "startFrame": 113,
+        "endFrame": 158,
+        "text": "连旧友模样都快记不清了。"
+      },
+      {
+        "startFrame": 172,
+        "endFrame": 215,
+        "text": "怎么满庭同科都在喝春酒，"
+      },
+      {
+        "startFrame": 215,
+        "endFrame": 263,
+        "text": "偏偏崔兄今日这般有心，"
+      },
+      {
+        "startFrame": 263,
+        "endFrame": 310,
+        "text": "专替我翻二十二岁的旧账？"
+      },
+      {
+        "startFrame": 333,
+        "endFrame": 359,
+        "text": "唐兄别多心，"
+      },
+      {
+        "startFrame": 365,
+        "endFrame": 406,
+        "text": "小弟哪敢妒忌您的风光。"
+      },
+      {
+        "startFrame": 420,
+        "endFrame": 458,
+        "text": "只是昨日从朝堂外过，"
+      },
+      {
+        "startFrame": 458,
+        "endFrame": 523,
+        "text": "亲眼见着一位素来爱挑刺的言官，"
+      },
+      {
+        "startFrame": 523,
+        "endFrame": 578,
+        "text": "往北面那座黑漆通玄匦里"
+      },
+      {
+        "startFrame": 578,
+        "endFrame": 621,
+        "text": "投了封沉甸甸的密疏。"
+      },
+      {
+        "startFrame": 631,
+        "endFrame": 650,
+        "text": "神都风急，"
+      },
+      {
+        "startFrame": 650,
+        "endFrame": 689,
+        "text": "唐兄告身还没落印，"
+      },
+      {
+        "startFrame": 689,
+        "endFrame": 730,
+        "text": "万事留个神总没错。"
+      }
+    ],
+    "q2C.mp4": [
+      {
+        "startFrame": 11,
+        "endFrame": 65,
+        "text": "读书人结交只论文章不论成败，"
+      },
+      {
+        "startFrame": 76,
+        "endFrame": 123,
+        "text": "当年二十二岁长安诗酒唱和，"
+      },
+      {
+        "startFrame": 127,
+        "endFrame": 149,
+        "text": "有什么见不得人的！"
+      },
+      {
+        "startFrame": 199,
+        "endFrame": 219,
+        "text": "唐兄好气魄。"
+      },
+      {
+        "startFrame": 233,
+        "endFrame": 255,
+        "text": "这话小弟记下了，"
+      },
+      {
+        "startFrame": 263,
+        "endFrame": 274,
+        "text": "告辞。"
+      }
+    ],
+    "outro-rain.mp4": [],
+    "reply-d.mp4": [
+      {
+        "startFrame": 6,
+        "endFrame": 52,
+        "text": "王老爷抬爱，唐某岂敢推辞。"
+      },
+      {
+        "startFrame": 72,
+        "endFrame": 101,
+        "text": "今夜宴散便登门，"
+      },
+      {
+        "startFrame": 112,
+        "endFrame": 150,
+        "text": "这桩亲事应下了。"
+      }
+    ]
+  }
+}

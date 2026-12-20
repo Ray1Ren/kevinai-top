@@ -1,0 +1,797 @@
+{
+  "media": {
+    "main": {
+      "path": "media/main-order.mp4",
+      "frames": 3809,
+      "sha256": "93cef0d044a11e6a25c148253cf1330c3f1d1b39eb53df0805054285028a05fb",
+      "at": 156.125,
+      "webSha256": "7dc269a74d3bd4e9b6821109bbd7226dbfb843ad28eab6c933ba919ec3034d4e",
+      "webSize": 39447429
+    },
+    "interlude": {
+      "path": "media/interlude-listen.mp4",
+      "frames": 1653,
+      "sha256": "164cc1acf378423438afef3064587548ece4f85e4416823951e95e7f0bdaffa1",
+      "at": 66.375,
+      "webSha256": "13ade93809c32dc6cb64775d2ba7ea76b3903c6eb4d0e6051d46825e2bc040f0",
+      "webSize": 14575206
+    },
+    "outro": {
+      "path": "media/outro-rain.mp4",
+      "frames": 252,
+      "sha256": "6ce98433529ffb78ea0bb87c506fd93ff28f53e316e9ef660cbbae5286378a61",
+      "webSha256": "b80a3fbe80565e773ebaa23be8d8057b42a1a82a1486296a347552be5d00ac4b",
+      "webSize": 1845493
+    },
+    "tip_silver": {
+      "path": "media/tip-silver.mp4",
+      "frames": 144,
+      "sha256": "634183a6d1ebd5d5676f74f12756c4d383041f4700efc8c70ae7f08115303d3d",
+      "webSha256": "afd33c573dd638aca0600cd0ee780631aa1f8c118e50ec49eb4fa8603a2b07ae",
+      "webSize": 1405091
+    },
+    "tip_coins": {
+      "path": "media/tip-coins.mp4",
+      "frames": 125,
+      "sha256": "b7c5dd1431bb80ca4ff85645ef1b4a8976af1dd0b569ceae9cf8f1a020d9572c",
+      "webSha256": "3d5062c07762774de7b77547b42a1b3063f7a73b8c35bbe252cd786214b64bef",
+      "webSize": 1300234
+    },
+    "accept_all": {
+      "path": "media/host-smile.mp4",
+      "frames": 211,
+      "sha256": "7bc97765a14c05fae469beaa9bce8522c11aaf30e915b9eb0c62e58a5ab07149",
+      "webSha256": "1841cae680c7d64facf0b3a3b99da2b7b033ef7cb1e873885b10719e84aff992",
+      "webSize": 2065694
+    },
+    "decline_all": {
+      "path": "media/host-wait.mp4",
+      "frames": 203,
+      "sha256": "55f7f5fc5b935716f48ec5cd804124146ab9a27aa637dc7ff7f2c1a8e5ee596b",
+      "webSha256": "4d126d201058b44b815b4b137be6403d3951a65eb259920e1060bb13ae53e066",
+      "webSize": 2023751
+    },
+    "reply-a": {
+      "path": "media/reply-a.mp4",
+      "frames": 162,
+      "sha256": "18640e1b5447efbeda22810e9213f4006dfae5af3dcba6402f60e400dda595c6",
+      "webSha256": "66b1436b7751f1411e36538d944c4951b923ce1ea6a94a03fa66eccbd08bc3f7",
+      "webSize": 1488977
+    },
+    "reply-b": {
+      "path": "media/reply-b.mp4",
+      "frames": 179,
+      "sha256": "ea52e34c4ce544a38af849e0928a65eaa7880f27c66a14f52c6f234dadbdf373",
+      "webSha256": "7792028d3b267fe033ddafbb8d618f5fe0de4a34dfc21a6be0979b4e1c368868",
+      "webSize": 1730150
+    },
+    "reply-c": {
+      "path": "media/reply-c.mp4",
+      "frames": 162,
+      "sha256": "8922ef5ba23ad7a298381d2b3ea4f0d2660395d447757f6d72bde7204fa3f1b7",
+      "webSha256": "b401de14b1739521ff66a6e1df0c148771747a40b0660f530cf716f824b9288c",
+      "webSize": 1342177
+    },
+    "q2-a": {
+      "path": "media/q2A-rim.mp4",
+      "frames": 369,
+      "sha256": "0ffa7012dd99c80f1781f59862371028bd87f22c4efc43dc6af74c33ed0b3932",
+      "webSha256": "b4ac2caafaa96035d91c68c09ebb7fe1acfd05ddb03e64dc27b183ea45152f26",
+      "webSize": 3082813
+    },
+    "q2-b": {
+      "path": "media/q2B.mp4",
+      "frames": 870,
+      "sha256": "ed8d45ca97b92bd52ec373a057c14ebf25fdd615f62198d356725d40c05d38c5",
+      "webSha256": "b9694b01d8f2314be1c8e26f24d0856356150df86cea46eb7d46120b0e522c48",
+      "webSize": 7308574
+    },
+    "q2-c": {
+      "path": "media/q2C.mp4",
+      "frames": 463,
+      "sha256": "7c610038eb3f07e18780f14ea37b68a94baab4d3cae1564c73ebfe17252ab67f",
+      "webSha256": "8c037429e2c3fac4d1f0ae27f13c6027b03ad6b62b48bd3c1563392141e3d012",
+      "webSize": 4456448
+    },
+    "tip_none": {
+      "path": "media/tip-none.mp4",
+      "frames": 96,
+      "sha256": "0a7069fd46929bd92a5bc6d0c83166bd11268a1d34814a2789dfa0a3463765c2",
+      "webSha256": "188e293978af6d58c52987716f26d6608d66e301b12107383453fe28b08504f0",
+      "webSize": 1142947
+    },
+    "reply-d": {
+      "path": "media/reply-d.mp4",
+      "frames": 172,
+      "sha256": "35aa936ea02e680bd0deb0cb4824a81a3db1b76af701eb3efc3304d6c1edb1aa",
+      "webSha256": "008d096fcf3407744b34ace63d23c0bafd863f230198e09fc86ff3bab7d1c8bb",
+      "webSize": 1709178
+    }
+  },
+  "questions": [
+    {
+      "id": "tip",
+      "title": "二位喜吏一路鸣锣唱喜，此刻怎么打赏？",
+      "history": "彩门赏喜吏",
+      "node": "main",
+      "hold": 1187,
+      "loop": null,
+      "review": 1079,
+      "options": [
+        {
+          "id": "tip_silver",
+          "label": "摸块碎银，赏二位吃酒",
+          "node": "tip_silver",
+          "flags": {
+            "tip": "silver"
+          },
+          "resume": 1188
+        },
+        {
+          "id": "tip_coins",
+          "label": "给些铜钱，请二位买热茶",
+          "node": "tip_coins",
+          "flags": {
+            "tip": "coins"
+          },
+          "resume": 1188
+        },
+        {
+          "id": "tip_none",
+          "label": "只拱手谢过，先不解荷包",
+          "node": "tip_none",
+          "flags": {
+            "tip": "none"
+          },
+          "resume": 1188
+        }
+      ]
+    },
+    {
+      "id": "inn",
+      "title": "旧掌柜捧着喜果要免账、求题匾，你怎么回他？",
+      "history": "彩门应掌柜",
+      "node": "main",
+      "hold": 1790,
+      "loop": null,
+      "review": 1587,
+      "options": [
+        {
+          "id": "accept_all",
+          "label": "收下好意，允他免账并应承题匾",
+          "node": "accept_all",
+          "flags": {
+            "gift": "accepted_to_inn",
+            "rent": "waived",
+            "plaque": "promised"
+          },
+          "resume": 1953,
+          "entryBody": "唐敖在他店里住了半年。前两日还板着脸催房钱，今儿捧着喜果求免账求题匾。你笑领好意，嘱他先把两封喜果带回小店，免账与明日题匾皆已应承。",
+          "recap": "喜果暂存小店 · 房钱已免 · 明日题匾"
+        },
+        {
+          "id": "decline_all",
+          "label": "爱惜羽毛，礼不收、账照付、匾不题",
+          "node": "decline_all",
+          "flags": {
+            "gift": "declined",
+            "rent": "paid",
+            "plaque": "declined"
+          },
+          "resume": 1953,
+          "entryBody": "唐敖在他店里住了半年。前两日催账冷淡，今儿捧果相求，你却爱惜羽毛，两封喜果未收，房钱依旧照付，字匾也没松口。",
+          "recap": "礼辞 · 账照付 · 匾未题"
+        },
+        {
+          "id": "defer_polite",
+          "label": "先扶他起身，礼暂辞、事容宴后再说",
+          "node": null,
+          "flags": {
+            "gift": "declined",
+            "rent": "deferred",
+            "plaque": "deferred"
+          },
+          "resume": 1953,
+          "entryBody": "唐敖在他店里住了半年。前两日催过房钱，今儿捧着喜果求免账求题匾。你辞了喜果，把房钱与字匾都留到宴后回店再叙。",
+          "recap": "礼辞 · 房钱与题匾回店再叙"
+        }
+      ]
+    },
+    {
+      "id": "card_reply",
+      "title": "管事捧着红线名刺当众相邀结亲，你怎么回他？",
+      "history": "正庭应名刺",
+      "node": "main",
+      "hold": 3747,
+      "loop": 3759,
+      "review": 3050,
+      "options": [
+        {
+          "id": "reply-d",
+          "node": "reply-d",
+          "label": "答应亲事",
+          "flags": {
+            "FLAG_TANHUA_MOOD": "AMBITIOUS_CONCEAL",
+            "FLAG_MARRIAGE_PROMISED": "true",
+            "FLAG_MARRIAGE_WITNESS": "steward_and_court",
+            "FLAG_MARRIAGE_STAGE": "promised_at_banquet"
+          },
+          "resume": 0
+        },
+        {
+          "id": "reply-c",
+          "node": "reply-c",
+          "label": "拒绝亲事",
+          "flags": {
+            "FLAG_TANHUA_MOOD": "RELEASED_TEARS",
+            "FLAG_MARRIAGE_PROMISED": "false",
+            "FLAG_MARRIAGE_STAGE": "none"
+          },
+          "resume": 0
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "title": "崔姓同科笑里藏刀翻你长安旧账，如何应答？",
+      "history": "春宴暗流",
+      "node": "interlude",
+      "hold": 1593,
+      "loop": 1600,
+      "review": 1201,
+      "options": [
+        {
+          "id": "q2-a",
+          "label": "轻描淡写，打哈哈挡回去",
+          "node": "q2-a",
+          "flags": {
+            "FLAG_CUI_HOSTILE": "0"
+          },
+          "resume": 0
+        },
+        {
+          "id": "q2-b",
+          "label": "反将一军，点破他眼红挑刺",
+          "node": "q2-b",
+          "flags": {
+            "FLAG_CUI_HOSTILE": "1"
+          },
+          "resume": 0
+        },
+        {
+          "id": "q2-c",
+          "label": "酒上心头，当众嘴硬认旧",
+          "node": "q2-c",
+          "flags": {
+            "FLAG_CUI_HOSTILE": "2"
+          },
+          "resume": 0
+        }
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "city",
+      "type": "book",
+      "art": "city",
+      "title": "洛水与天津桥",
+      "tag": "地望",
+      "body": "武周定都洛阳，称作神都。洛水自西向东穿城而过，天津桥横跨水上，将北边宫城与南岸坊市连成一线。二月末早春，桥上车马、赶考书生与胡商驼队川流不息，桥下漕舟往来，过桥往南便是烟火喧腾的南市坊巷。",
+      "source": "",
+      "node": "main",
+      "t": 4.0,
+      "early": null,
+      "fullFrame": null
+    },
+    {
+      "id": "exam",
+      "type": "book",
+      "art": "exam",
+      "title": "洛城殿亲策与探花",
+      "tag": "科举",
+      "body": "洛城殿亲策，是天子亲临洛阳宫殿出题策问贡士，开了后世殿试先河。唐代并无第三名即称探花的官制，进士宴上推举俊雅才子作「探花使」原属风俗，至宋代才定为殿试第三。黄榜只列名姓、不标排次，这声探花是圣人赏识才貌于前列亲赐的嘉名。",
+      "source": "",
+      "node": "main",
+      "t": 14.25,
+      "early": null,
+      "fullFrame": null
+    },
+    {
+      "id": "card",
+      "type": "book",
+      "art": "card",
+      "title": "红线名刺",
+      "tag": "礼俗",
+      "body": "名刺是古人登门拜见时先递上的姓名帖，唐代多用素麻纸裁作狭长纸条，自右向左竖写地望、姓名与「谨谒」等敬语，功用近似今日的名片。帖角添系红线，寓意结缘讨喜；放榜才落定，门外已有几家大户管事揣帖守候，借着递帖抢先结交新科。",
+      "source": "",
+      "node": "main",
+      "t": 23.791666666666668,
+      "early": "名刺是古人登门拜见时先递上的姓名帖，唐代多用素麻纸裁作狭长纸条，竖写姓氏与地望，功用近似今日的名片。",
+      "fullFrame": 679
+    },
+    {
+      "id": "tang",
+      "type": "people",
+      "art": "tang",
+      "title": "唐敖",
+      "tag": "岭南 · 新科探花",
+      "body": "年方三十的岭南书生，远道北上赴考苦熬整整十一年，终在昨日洛城殿亲策后获圣人破格亲赐探花嘉名。青绿圆领襕袍与胸前红绸花刚换上身，眉眼间压不住欢喜；听罢街头报喜，立于彩门前拱手还礼，举止沉稳有礼。",
+      "source": "",
+      "node": "main",
+      "t": 48.5,
+      "early": null,
+      "fullFrame": null
+    },
+    {
+      "id": "essay",
+      "type": "book",
+      "art": "essay",
+      "title": "策论",
+      "tag": "科举",
+      "body": "策论（唐时亦多称试策）是科举中论政答问的文体，由考官或天子就朝政实务出题，考生条陈治国之策，看重经世识见与言之有物。席上所传「草木顺时而荣，政令顺民而安」两句，以草木顺应四时荣枯，喻朝廷施政当顺民心而行，平实晓畅。",
+      "source": "",
+      "node": "main",
+      "t": 105.54166666666667,
+      "early": null,
+      "fullFrame": null
+    },
+    {
+      "id": "coins",
+      "type": "book",
+      "art": "coins",
+      "title": "开元通宝",
+      "tag": "货币",
+      "body": "唐高祖武德四年便已开铸开元通宝，早于唐玄宗开元年号近百年，钱文取「开辟新纪元」之意，是唐代与武周通行的标准铜钱。钱呈圆形方孔，十枚重约一两，满千文为一贯，日常多用细绳穿束携用。以些许铜钱作喜吏茶钱，合乎规矩，也显克制有度。",
+      "source": "",
+      "node": "tip_coins",
+      "t": 2.9583333333333335,
+      "early": null,
+      "fullFrame": null
+    },
+    {
+      "id": "letter",
+      "type": "book",
+      "art": "rail",
+      "title": "告身",
+      "tag": "官制 · 文书",
+      "body": "告身是唐代朝廷正式授官的凭证文书，近似官场委任状，须经朝廷衙署审拟用印并下发到人，才算实授官职。唐代科举及第与正式授官本分作两步，放榜中第只是取得入仕资格；告身尚未用印到手之前，席间喝彩再响，距真正入仕仍隔着一道门槛。",
+      "source": "",
+      "node": "interlude",
+      "t": 29.541666666666668,
+      "early": null,
+      "fullFrame": null
+    },
+    {
+      "id": "secret",
+      "type": "book",
+      "art": "secret",
+      "title": "黑色通玄铜匦",
+      "tag": "制度 · 匦读 guǐ",
+      "body": "匦（读 guǐ）是朝堂外供人投递奏书的铜制箱匣。武周垂拱二年设东、南、西、北四面铜匦，各受不同奏章；北面黑色的通玄匦本用以收纳天象灾变、军机秘策等隐密奏疏，因准许密投，朝野告密弹劾之风亦随之而起。崔姓同科只说见言官往里投了密疏，究竟所指何人、所言何事，此刻并不明朗。",
+      "source": "",
+      "node": "q2-b",
+      "t": 26.25,
+      "early": null,
+      "fullFrame": null
+    }
+  ],
+  "actions": [
+    {
+      "key": "cup",
+      "label": "接过酒杯",
+      "node": "main",
+      "art": "receive",
+      "x": 50.5,
+      "y": 68,
+      "w": 13,
+      "h": 19,
+      "hold": 2886,
+      "resume": 2887,
+      "reviewEnd": 3050,
+      "sealX": 50.5,
+      "sealY": 51,
+      "trailFrame": 2889.1,
+      "trailMS": 115
+    },
+    {
+      "key": "scroll",
+      "label": "带走诗笺",
+      "node": "outro",
+      "art": "scroll",
+      "x": 48,
+      "y": 93,
+      "w": 16,
+      "h": 12,
+      "hold": 115,
+      "resume": 116,
+      "reviewEnd": 233,
+      "sealX": 48,
+      "sealY": 79,
+      "trailFrame": 119,
+      "trailMS": 130
+    }
+  ],
+  "revision": "71d4a84de227f40b3d4182df701bc49f406217c7cb5ceb2595005c684706c72b",
+  "timing": {
+    "segments": [
+      "city",
+      "gate",
+      "reward",
+      "host",
+      "court",
+      "card",
+      "reply",
+      "rail",
+      "zhou",
+      "cui",
+      "answer",
+      "rain"
+    ],
+    "cardHint": 582,
+    "stewardPicture": 3072
+  },
+  "edition": 95,
+  "fixture": false,
+  "missing": [],
+  "parts": {
+    "opening": {
+      "node": "main",
+      "first": 0,
+      "limit": 1079
+    },
+    "thanks": {
+      "node": "main",
+      "first": 1079,
+      "limit": 1188
+    },
+    "tip_silver": {
+      "node": "tip_silver",
+      "first": 0,
+      "limit": 144
+    },
+    "tip_coins": {
+      "node": "tip_coins",
+      "first": 0,
+      "limit": 125
+    },
+    "tip_none": {
+      "node": "tip_none",
+      "first": 0,
+      "limit": 96
+    },
+    "request": {
+      "node": "main",
+      "first": 1188,
+      "limit": 1791
+    },
+    "accept_all": {
+      "node": "accept_all",
+      "first": 0,
+      "limit": 211
+    },
+    "decline_all": {
+      "node": "decline_all",
+      "first": 0,
+      "limit": 203
+    },
+    "defer_polite": {
+      "node": "main",
+      "first": 1791,
+      "limit": 1953
+    },
+    "entrance": {
+      "node": "main",
+      "first": 1953,
+      "limit": 2004
+    },
+    "cheer": {
+      "node": "main",
+      "first": 2004,
+      "limit": 2808
+    },
+    "salute": {
+      "node": "main",
+      "first": 2808,
+      "limit": 2879
+    },
+    "drink": {
+      "node": "main",
+      "first": 2879,
+      "limit": 3050
+    },
+    "offer": {
+      "node": "main",
+      "first": 3050,
+      "limit": 3747
+    },
+    "reply-a": {
+      "node": "reply-a",
+      "first": 0,
+      "limit": 162
+    },
+    "reply-b": {
+      "node": "reply-b",
+      "first": 0,
+      "limit": 179
+    },
+    "reply-c": {
+      "node": "reply-c",
+      "first": 0,
+      "limit": 162
+    },
+    "alone": {
+      "node": "interlude",
+      "first": 0,
+      "limit": 289
+    },
+    "zhou": {
+      "node": "interlude",
+      "first": 289,
+      "limit": 745
+    },
+    "challenge": {
+      "node": "interlude",
+      "first": 745,
+      "limit": 1593
+    },
+    "q2-a": {
+      "node": "q2-a",
+      "first": 0,
+      "limit": 369
+    },
+    "q2-b": {
+      "node": "q2-b",
+      "first": 0,
+      "limit": 870
+    },
+    "q2-c": {
+      "node": "q2-c",
+      "first": 0,
+      "limit": 463
+    },
+    "rain": {
+      "node": "outro",
+      "first": 0,
+      "limit": 252
+    },
+    "reply-d": {
+      "node": "reply-d",
+      "first": 0,
+      "limit": 172
+    }
+  },
+  "legacyRevision": "9cfd2a918dcd10486e5ed05ab956b3f286bc615723a668d47888851bff8b2e50",
+  "legacyParts": {
+    "opening": {
+      "node": "main",
+      "first": 0,
+      "limit": 1079
+    },
+    "thanks": {
+      "node": "main",
+      "first": 1079,
+      "limit": 1188
+    },
+    "tip_silver": {
+      "node": "tip_silver",
+      "first": 0,
+      "limit": 120
+    },
+    "tip_coins": {
+      "node": "tip_coins",
+      "first": 0,
+      "limit": 84
+    },
+    "tip_none": {
+      "node": "main",
+      "first": 1188,
+      "limit": 1190
+    },
+    "request": {
+      "node": "main",
+      "first": 1190,
+      "limit": 1817
+    },
+    "accept_all": {
+      "node": "accept_all",
+      "first": 0,
+      "limit": 117
+    },
+    "decline_all": {
+      "node": "decline_all",
+      "first": 0,
+      "limit": 114
+    },
+    "defer_polite": {
+      "node": "main",
+      "first": 1817,
+      "limit": 1979
+    },
+    "entrance": {
+      "node": "main",
+      "first": 1979,
+      "limit": 1997
+    },
+    "cheer": {
+      "node": "main",
+      "first": 1997,
+      "limit": 2747
+    },
+    "salute": {
+      "node": "main",
+      "first": 2747,
+      "limit": 2783
+    },
+    "drink": {
+      "node": "main",
+      "first": 2783,
+      "limit": 2920
+    },
+    "offer": {
+      "node": "main",
+      "first": 2920,
+      "limit": 3608
+    },
+    "reply-a": {
+      "node": "reply-a",
+      "first": 0,
+      "limit": 162
+    },
+    "reply-b": {
+      "node": "reply-b",
+      "first": 0,
+      "limit": 179
+    },
+    "reply-c": {
+      "node": "reply-c",
+      "first": 0,
+      "limit": 158
+    },
+    "alone": {
+      "node": "interlude",
+      "first": 0,
+      "limit": 288
+    },
+    "zhou": {
+      "node": "interlude",
+      "first": 288,
+      "limit": 744
+    },
+    "challenge": {
+      "node": "interlude",
+      "first": 744,
+      "limit": 1592
+    },
+    "q2-a": {
+      "node": "q2-a",
+      "first": 0,
+      "limit": 240
+    },
+    "q2-b": {
+      "node": "q2-b",
+      "first": 0,
+      "limit": 820
+    },
+    "q2-c": {
+      "node": "q2-c",
+      "first": 0,
+      "limit": 480
+    },
+    "rain": {
+      "node": "outro",
+      "first": 0,
+      "limit": 230
+    }
+  },
+  "legacyHashes": {
+    "main": "ef13dc29a0c90dcbb4bb78f633f08abd1cb65bb59637d07159da7f1c8c484367",
+    "interlude": "5b66d676eab2e368009e49bc9f3ab6a4b64c50908bf55e7c884d0a4aaa4306ce",
+    "outro": "5e3ff3903c0aecda8b67431ca6dcaca8310be65cb62e19f3835eb2abe7daa44a",
+    "tip_silver": "b2ae41bd56b18e576052f0c67275a02cf299d7212f3514ae59b713431de80275",
+    "tip_coins": "c377b7baded3dde0a92bc11743946b27db552ca45953cf41f00591786149e77f",
+    "accept_all": "29b32ef8b20e09ff13966d6b8c495656415ee7b8a48fd6f5f7437dbb69c2ead7",
+    "decline_all": "b8196e77b2c83304681dcccf9f6e067512de2cecdb03cd2634744c6cdd5f7652",
+    "reply-a": "18640e1b5447efbeda22810e9213f4006dfae5af3dcba6402f60e400dda595c6",
+    "reply-b": "968d7b669b4669c84164cceeab8d672e62181a47d557c6f008da0444f7cceb32",
+    "reply-c": "8e9135b4ee8e1d7c8ea861d765b82eae45c3452d059bb3e49534a64dfbf2ba32",
+    "q2-a": "88e91fc70aaf9ab66538c2dc67c3c38b9b81f50e740900ab1060479782f74683",
+    "q2-b": "d1af09560974cd00d753da729a0dc8b55833b3e507b75d8e23984bbb98a546ac",
+    "q2-c": "f7edc56c2b85d2535e3004e96f70bb292366067e1ba1eafb621ac4116c7d7b52"
+  },
+  "legacyFrames": {
+    "main": 3670,
+    "interlude": 1652,
+    "outro": 230,
+    "tip_silver": 120,
+    "tip_coins": 84,
+    "accept_all": 117,
+    "decline_all": 114,
+    "reply-a": 162,
+    "reply-b": 179,
+    "reply-c": 158,
+    "q2-a": 240,
+    "q2-b": 820,
+    "q2-c": 480
+  },
+  "notices": {
+    "city": {
+      "node": "main",
+      "known": 96,
+      "show": 96,
+      "policy": "once"
+    },
+    "exam": {
+      "node": "main",
+      "known": 253,
+      "show": 342,
+      "policy": "once"
+    },
+    "card": {
+      "node": "main",
+      "known": 571,
+      "show": 571,
+      "policy": "early"
+    },
+    "cardwide": {
+      "node": "main",
+      "known": 582,
+      "show": 582,
+      "policy": "art"
+    },
+    "card.full": {
+      "node": "main",
+      "known": 635,
+      "show": 679,
+      "policy": "upgrade"
+    },
+    "tang": {
+      "node": "main",
+      "known": 1093,
+      "show": 1164,
+      "policy": "cut-on-gate"
+    },
+    "coins": {
+      "node": "tip_coins",
+      "known": 29,
+      "show": 71,
+      "policy": "carry-to-request"
+    },
+    "inn-banner": {
+      "node": "main",
+      "known": 1188,
+      "show": 1220,
+      "policy": "identity"
+    },
+    "essay": {
+      "node": "main",
+      "known": 2376,
+      "show": 2533,
+      "policy": "once"
+    },
+    "letterB": {
+      "node": "reply-b",
+      "known": 49,
+      "show": 96,
+      "policy": "letterB"
+    },
+    "letter": {
+      "node": "interlude",
+      "known": 620,
+      "show": 709,
+      "policy": "fallback"
+    },
+    "secret": {
+      "node": "q2-b",
+      "known": 523,
+      "show": 630,
+      "policy": "only-b"
+    }
+  },
+  "corridorEdit": {
+    "sourceRevision": "e67208cfdaee4e69f29c1f18bcf5c4990134e26a3430e6580a38812685fd3896",
+    "keepBefore": 289,
+    "resumeOld": 325,
+    "oldLength": 1689
+  }
+}

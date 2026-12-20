@@ -1,0 +1,25 @@
+[
+  {
+    "id": "01",
+    "number": "第一章",
+    "title": "洛城春宴",
+    "film": "home-ch01.mp4",
+    "poster": "poster.webp",
+    "waits": {
+      "tip": "wait-tip.mp4",
+      "inn": "wait-inn.mp4",
+      "card_reply": "wait-card_reply.mp4",
+      "q2": "wait-q2.mp4",
+      "scroll": "wait-scroll.mp4",
+      "cup": "wait-cup.mp4"
+    },
+    "waitPosters": {
+      "tip": "wait-tip.webp",
+      "inn": "wait-inn.webp",
+      "card_reply": "wait-card_reply.webp",
+      "q2": "wait-q2.webp",
+      "scroll": "wait-scroll.webp",
+      "cup": "wait-cup.webp"
+    }
+  }
+]

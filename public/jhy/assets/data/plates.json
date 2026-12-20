@@ -1,0 +1,724 @@
+{
+  "card": {
+    "alpha": true,
+    "file": "card.webp",
+    "focus": [
+      0.51,
+      0.46
+    ],
+    "kind": "object",
+    "pixels": [
+      1536,
+      1024
+    ],
+    "safe": [
+      0.00651,
+      0.185547,
+      0.953125,
+      0.552734
+    ]
+  },
+  "card-early": {
+    "alpha": true,
+    "file": "card-early.webp",
+    "focus": [
+      0.17,
+      0.34
+    ],
+    "kind": "object",
+    "pixels": [
+      1536,
+      1024
+    ],
+    "safe": [
+      0.00651,
+      0.185547,
+      0.953125,
+      0.552734
+    ]
+  },
+  "card-early.thumb": {
+    "alpha": false,
+    "file": "card-early.thumb.webp",
+    "focus": [
+      0.17,
+      0.3502
+    ],
+    "kind": "object",
+    "pixels": [
+      640,
+      400
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "card.thumb": {
+    "alpha": false,
+    "file": "card.thumb.webp",
+    "focus": [
+      0.51,
+      0.4782
+    ],
+    "kind": "object",
+    "pixels": [
+      640,
+      400
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "city": {
+    "alpha": false,
+    "file": "city.webp",
+    "focus": [
+      0.6,
+      0.54
+    ],
+    "kind": "landscape",
+    "pixels": [
+      1672,
+      941
+    ],
+    "safe": [
+      0.053828,
+      0.131775,
+      0.886364,
+      0.717322
+    ]
+  },
+  "city.thumb": {
+    "alpha": false,
+    "file": "city.thumb.webp",
+    "focus": [
+      0.6112,
+      0.5406
+    ],
+    "kind": "landscape",
+    "pixels": [
+      640,
+      400
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "coins": {
+    "alpha": false,
+    "file": "coins.webp",
+    "focus": [
+      0.48,
+      0.529
+    ],
+    "kind": "object",
+    "pixels": [
+      1536,
+      1024
+    ],
+    "safe": [
+      0.070312,
+      0.017578,
+      0.802083,
+      0.919922
+    ]
+  },
+  "coins.thumb": {
+    "alpha": false,
+    "file": "coins.thumb.webp",
+    "focus": [
+      0.48,
+      0.5466
+    ],
+    "kind": "object",
+    "pixels": [
+      640,
+      400
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "dusk": {
+    "alpha": false,
+    "file": "dusk.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "ground",
+    "pixels": [
+      1672,
+      941
+    ],
+    "safe": [
+      0.49,
+      0.23,
+      0.42,
+      0.55
+    ]
+  },
+  "essay": {
+    "alpha": false,
+    "file": "essay.webp",
+    "focus": [
+      0.441,
+      0.55
+    ],
+    "kind": "object",
+    "pixels": [
+      1536,
+      1024
+    ],
+    "safe": [
+      0.236979,
+      0.164062,
+      0.560547,
+      0.606445
+    ]
+  },
+  "essay.thumb": {
+    "alpha": false,
+    "file": "essay.thumb.webp",
+    "focus": [
+      0.4296,
+      0.5514
+    ],
+    "kind": "object",
+    "pixels": [
+      640,
+      400
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "exam": {
+    "alpha": false,
+    "file": "exam.webp",
+    "focus": [
+      0.701,
+      0.44
+    ],
+    "kind": "object",
+    "pixels": [
+      1536,
+      1024
+    ],
+    "safe": [
+      0.071615,
+      0.232422,
+      0.842448,
+      0.553711
+    ]
+  },
+  "exam.thumb": {
+    "alpha": false,
+    "file": "exam.thumb.webp",
+    "focus": [
+      0.4672,
+      0.4722
+    ],
+    "kind": "object",
+    "pixels": [
+      640,
+      400
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "letter": {
+    "alpha": false,
+    "file": "letter.webp",
+    "focus": [
+      0.441,
+      0.523
+    ],
+    "kind": "object",
+    "pixels": [
+      1536,
+      1024
+    ],
+    "safe": [
+      0.034505,
+      0.022461,
+      0.954427,
+      0.921875
+    ]
+  },
+  "letter.thumb": {
+    "alpha": false,
+    "file": "letter.thumb.webp",
+    "focus": [
+      0.441,
+      0.5579
+    ],
+    "kind": "object",
+    "pixels": [
+      640,
+      400
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "night": {
+    "alpha": false,
+    "file": "night.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "ground",
+    "pixels": [
+      1672,
+      941
+    ],
+    "safe": [
+      0.451555,
+      0.149841,
+      0.469498,
+      0.679065
+    ]
+  },
+  "rail": {
+    "alpha": false,
+    "file": "rail.webp",
+    "focus": [
+      0.567,
+      0.49
+    ],
+    "kind": "object",
+    "pixels": [
+      1536,
+      1024
+    ],
+    "safe": [
+      0.014974,
+      0.128906,
+      0.722005,
+      0.759766
+    ]
+  },
+  "rail.thumb": {
+    "alpha": false,
+    "file": "rail.thumb.webp",
+    "focus": [
+      0.567,
+      0.4925
+    ],
+    "kind": "object",
+    "pixels": [
+      640,
+      400
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "river": {
+    "alpha": false,
+    "file": "river.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "ground",
+    "pixels": [
+      1672,
+      941
+    ],
+    "safe": [
+      0.451555,
+      0.149841,
+      0.469498,
+      0.679065
+    ]
+  },
+  "secret": {
+    "alpha": false,
+    "file": "secret.webp",
+    "focus": [
+      0.524,
+      0.492
+    ],
+    "kind": "object",
+    "pixels": [
+      1536,
+      1024
+    ],
+    "safe": [
+      0.027344,
+      0.333984,
+      0.953125,
+      0.305664
+    ]
+  },
+  "secret.thumb": {
+    "alpha": false,
+    "file": "secret.thumb.webp",
+    "focus": [
+      0.5139,
+      0.5208
+    ],
+    "kind": "object",
+    "pixels": [
+      640,
+      400
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "silk": {
+    "alpha": false,
+    "file": "silk.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "ground",
+    "pixels": [
+      1672,
+      941
+    ],
+    "safe": [
+      0.451555,
+      0.149841,
+      0.469498,
+      0.679065
+    ]
+  },
+  "tang": {
+    "alpha": true,
+    "file": "tang.webp",
+    "focus": [
+      0.534,
+      0.177
+    ],
+    "kind": "portrait",
+    "pixels": [
+      1664,
+      2304
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "tang.thumb": {
+    "alpha": false,
+    "file": "tang.thumb.webp",
+    "focus": [
+      0.5341,
+      0.3044
+    ],
+    "kind": "portrait",
+    "pixels": [
+      512,
+      640
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-COURT": {
+    "alpha": false,
+    "file": "travel-COURT.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-EAST": {
+    "alpha": false,
+    "file": "travel-EAST.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-F": {
+    "alpha": false,
+    "file": "travel-F.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-G": {
+    "alpha": false,
+    "file": "travel-G.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-H7R1": {
+    "alpha": false,
+    "file": "travel-H7R1.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-H8": {
+    "alpha": false,
+    "file": "travel-H8.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-N": {
+    "alpha": false,
+    "file": "travel-N.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-N2": {
+    "alpha": false,
+    "file": "travel-N2.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-PAIR": {
+    "alpha": false,
+    "file": "travel-PAIR.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-Q": {
+    "alpha": false,
+    "file": "travel-Q.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-R3": {
+    "alpha": false,
+    "file": "travel-R3.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-TOAST": {
+    "alpha": false,
+    "file": "travel-TOAST.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-WET": {
+    "alpha": false,
+    "file": "travel-WET.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      832,
+      468
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "travel-silk": {
+    "alpha": false,
+    "file": "travel-silk.webp",
+    "focus": [
+      0.5,
+      0.5
+    ],
+    "kind": "scene",
+    "pixels": [
+      1672,
+      941
+    ],
+    "safe": [
+      0,
+      0,
+      1,
+      1
+    ]
+  }
+}
