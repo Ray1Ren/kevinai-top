@@ -231,8 +231,9 @@ function drawEnterBtn(ctx, assets, w, h, name, hi) {
 
 export function renderHome(game, container, box) {
   const s = box.w / 1280;
-  const cs = Math.max(0.81, s);
-  const topToolsH = Math.max(44, 56 * cs);
+  const compact = box.w < 640;
+  const cs = compact ? Math.max(0.48, s) : Math.max(0.81, s);
+  const topToolsH = compact ? Math.max(28, 56 * cs) : Math.max(44, 56 * cs);
   const chapter = game.currentChapter;
   const db = game.store.db;
   const unread = game.unreadTabs;
@@ -374,7 +375,9 @@ export function renderHome(game, container, box) {
         const ax = lead + ((end - lead) * j) / 11;
         drawSpark(c, ax, dy, (j < count ? 4.0 : 2.6) * s, j < count ? COLORS.gold : "rgba(218,205,180,0.52)");
       }
-      drawTextLine(c, `本章历程   ${count} / 12`, lead, y - 24 * s, 220 * s, 27 * s, Math.max(14, 17 * s), COLORS.paper, "left", s, true);
+      const countStr = `本章历程 ${count} / 12`;
+      const countFont = Math.max(8, Math.min(17 * s, (end - lead) / 9.2));
+      drawTextLine(c, countStr, lead, y - 24 * s, end - lead + 12 * s, 27 * s, countFont, COLORS.paper, "left", s * 0.5, true);
     },
   });
 
@@ -517,9 +520,10 @@ export function renderStageHUD(game, hudLayer, box) {
   game.timerEl = null;
   game.sealBtnEl = null;
 
-  const s = Math.min(1.7, Math.max(0.78, box.w / 1280));
-  const cs = Math.max(0.81, box.w / 1280);
-  const topToolsH = Math.max(44, 56 * cs);
+  const s = Math.min(1.7, Math.max(box.w < 640 ? 0.45 : 0.78, box.w / 1280));
+  const compact = box.w < 640;
+  const cs = compact ? Math.max(0.48, box.w / 1280) : Math.max(0.81, box.w / 1280);
+  const topToolsH = compact ? Math.max(28, 56 * cs) : Math.max(44, 56 * cs);
   const titles = game.tabTitles;
 
   if (game.previewing) {

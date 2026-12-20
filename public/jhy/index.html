@@ -14,13 +14,13 @@
     <div id="stage" class="stage" tabindex="0" aria-label="镜花缘 · 洛城春宴">
       <!-- Video layers inside exact 16:9 film box -->
       <div id="film-box" class="film-box">
-        <video id="video-main-a" class="film-video" playsinline preload="auto"></video>
-        <video id="video-main-b" class="film-video hidden" playsinline preload="auto"></video>
+        <video id="video-main-a" class="film-video" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
+        <video id="video-main-b" class="film-video hidden" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
         <canvas id="video-hold" class="film-canvas hidden"></canvas>
-        <video id="video-review" class="film-video hidden" playsinline preload="auto"></video>
+        <video id="video-review" class="film-video hidden" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
         <div id="backdrop-layer" class="backdrop-layer hidden">
           <img id="backdrop-poster" class="backdrop-poster" alt="" />
-          <video id="video-backdrop" class="film-video" playsinline muted loop preload="auto"></video>
+          <video id="video-backdrop" class="backdrop-video" autoplay muted loop playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
         </div>
         <canvas id="caption-canvas" class="overlay-canvas passthrough"></canvas>
         <canvas id="fx-canvas" class="overlay-canvas passthrough"></canvas>

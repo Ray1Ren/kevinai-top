@@ -258,6 +258,23 @@ class Game {
     this.filmBoxEl.style.width = `${this.box.w}px`;
     this.filmBoxEl.style.height = `${this.box.h}px`;
     this._lastCaptionKey = "";
+
+    // Subtle portrait hint below 16:9 letterbox on phones only
+    let tip = document.getElementById("portrait-tip");
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.id = "portrait-tip";
+      tip.className = "portrait-tip hidden";
+      tip.textContent = "横屏游玩体验更佳";
+      this.stageEl.appendChild(tip);
+    }
+    const isPortraitPhone = this.stageH > this.stageW * 1.15 && this.stageW < 640 && this.box.y > 40;
+    if (isPortraitPhone) {
+      tip.style.top = `${this.box.y + this.box.h + 18}px`;
+      tip.classList.remove("hidden");
+    } else {
+      tip.classList.add("hidden");
+    }
   }
 
   bindEvents() {
@@ -271,7 +288,13 @@ class Game {
     });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) this.pauseOnSleep();
+      else this.backdrop.tryResume();
     });
+
+    // Retry muted backdrop playback on first user touch (iOS Low Power Mode / WeChat WebView)
+    const wakeBackdrop = () => this.backdrop.tryResume();
+    window.addEventListener("pointerdown", wakeBackdrop, { passive: true });
+    window.addEventListener("touchstart", wakeBackdrop, { passive: true });
 
     // Mouse move wakes HUD
     this.filmBoxEl.addEventListener("pointermove", (e) => {
@@ -469,6 +492,8 @@ class Game {
 
   beginFromTitle() {
     if (!this.title || this.opening || this.sheet) return;
+    this.main.unlockFromGesture();
+    this.backdrop.unlockFromGesture();
     const auto = this.store.db.auto;
     if (auto) {
       if (auto.done) this.show({ type: "list", tab: "path" });
@@ -703,7 +728,15 @@ class Game {
       return;
     }
     this.main.setMuted(this.waiting);
-    this.main.play();
+    this.main.play(() => {
+      // Mobile browser blocked audio playback outside gesture: cleanly pause & expose Play button
+      if (!this.waiting && !this.position.paused) {
+        this.position.paused = true;
+        this.hud = true;
+        this.render();
+        this.say("轻点画面播放按钮开始有声放映");
+      }
+    });
   }
 
   toggle() {

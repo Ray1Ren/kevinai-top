@@ -52,9 +52,17 @@ export class AssetBank {
       )
     );
 
-    // Warm essential silk/dusk plates in background
+    // Warm essential silk/dusk plates + chapter home & wait posters so choices NEVER flash black
     for (const k of ["travel-silk", "dusk", "night", "silk"]) {
       this.getPlate(k);
+    }
+    for (const ch of chapters) {
+      if (ch.poster) this.getChapterPoster(ch.id, ch.poster);
+      if (ch.waitPosters) {
+        for (const wp of Object.values(ch.waitPosters)) {
+          this.getChapterPoster(ch.id, wp);
+        }
+      }
     }
 
     return { story, words, subs, chapters, plates };
@@ -307,16 +315,35 @@ export class VideoTransport {
     this.video.currentTime = target;
   }
 
-  play() {
+  play(onBlocked = null) {
     this.video.playbackRate = this._rate;
     this.video.volume = this._volume;
     this.video.muted = this._muted;
     const p = this.video.play();
     if (p && typeof p.catch === "function") {
-      p.catch(() => {
-        // Autoplay fallback if browser blocks audio without fresh gesture
+      p.catch((err) => {
+        if (onBlocked) onBlocked(err);
       });
     }
+  }
+
+  unlockFromGesture() {
+    // Prime media element inside a user tap so iOS Safari allows playback after the 15s prologue
+    if (this._unlocked) return;
+    this._unlocked = true;
+    try {
+      const prevMuted = this.video.muted;
+      this.video.muted = true;
+      const p = this.video.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          this.video.pause();
+          this.video.muted = prevMuted;
+        }).catch(() => {
+          this.video.muted = prevMuted;
+        });
+      }
+    } catch (_) {}
   }
 
   pause() {
@@ -350,39 +377,101 @@ export class BackdropPlayer {
     this.video = videoEl;
     this.key = "";
     this.hidden = true;
+    this.wantsPlay = false;
+
+    const revealIfDecoded = () => {
+      if (!this.hidden && this.video.videoWidth > 0 && this.video.readyState >= 2 && !this.video.paused) {
+        this.video.classList.add("ready");
+      }
+    };
+    this.video.addEventListener("playing", revealIfDecoded);
+    this.video.addEventListener("timeupdate", () => {
+      if (this.video.currentTime > 0.02) revealIfDecoded();
+    });
+    this.video.addEventListener("error", () => {
+      this.video.classList.remove("ready");
+    });
   }
 
   stop() {
     this.video.pause();
+    this.video.classList.remove("ready");
     this.key = "";
     this.hidden = true;
+    this.wantsPlay = false;
     this.layer.classList.add("hidden");
   }
 
   show(key, movieUrl, posterUrl, play) {
     this.hidden = false;
+    this.wantsPlay = Boolean(play);
     this.layer.classList.remove("hidden");
     if (this.key !== key) {
       this.key = key;
-      if (posterUrl) this.poster.src = posterUrl;
+      // Keep video transparent until a real frame plays so poster.webp is ALWAYS immediately visible
+      this.video.classList.remove("ready");
+      if (posterUrl) {
+        this.poster.style.opacity = "0";
+        this.poster.onload = () => {
+          this.poster.style.opacity = "1";
+        };
+        this.poster.src = posterUrl;
+        if (this.poster.complete && this.poster.naturalWidth > 0) {
+          this.poster.style.opacity = "1";
+        }
+        this.video.poster = posterUrl;
+      }
       this.video.muted = true;
+      this.video.defaultMuted = true;
       this.video.loop = true;
+      this.video.playsInline = true;
       if (movieUrl) {
         this.video.src = movieUrl;
         this.video.load();
       }
     }
     if (play) {
-      const p = this.video.play();
-      if (p && typeof p.catch === "function") p.catch(() => {});
+      this.tryResume();
     } else {
       this.video.pause();
     }
   }
 
+  unlockFromGesture() {
+    if (this._unlocked) return;
+    this._unlocked = true;
+    try {
+      this.video.muted = true;
+      this.video.defaultMuted = true;
+      const p = this.video.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          if (!this.wantsPlay || this.hidden) this.video.pause();
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  tryResume() {
+    if (this.hidden || !this.wantsPlay || !this.video.src) return;
+    this.video.muted = true;
+    this.video.defaultMuted = true;
+    const p = this.video.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        if (this.video.videoWidth > 0 && this.video.readyState >= 2) {
+          this.video.classList.add("ready");
+        }
+      }).catch(() => {
+        // Blocked by mobile Low Power Mode / WeChat autoplay policy: keep poster cleanly visible!
+        this.video.classList.remove("ready");
+      });
+    }
+  }
+
   captureExitFrame() {
     if (this.hidden) return null;
-    if (this.video.readyState >= 2 && this.video.videoWidth) return this.video;
+    if (this.video.classList.contains("ready") && this.video.readyState >= 2 && this.video.videoWidth) return this.video;
     if (this.poster.complete && this.poster.naturalWidth) return this.poster;
     return null;
   }
