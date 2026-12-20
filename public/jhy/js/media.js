@@ -239,10 +239,10 @@ export class VideoTransport {
     this.video.playbackRate = this._rate;
 
     const fullUrl = new URL(url, window.location.href).href;
-    const sameSrc = this.currentUrl === fullUrl && this.video.readyState >= 1;
+    const sameUrl = this.currentUrl === fullUrl;
 
     const finishSeek = () => {
-      if (gen !== this.generation || this.failed) return;
+      if (gen !== this.generation || this.failed || this.ready) return;
       this.ready = true;
       if (onReady) onReady();
     };
@@ -250,8 +250,21 @@ export class VideoTransport {
     const doSeek = () => {
       if (gen !== this.generation || this.failed) return;
       const clamped = Math.max(0, Math.min(at, Number.isFinite(this.video.duration) ? this.video.duration : at));
-      if (Math.abs(this.video.currentTime - clamped) < 0.008 && this.video.readyState >= 2) {
-        finishSeek();
+      if (Math.abs(this.video.currentTime - clamped) < 0.008) {
+        // On iOS Safari, assigning currentTime = 0 when already 0 does NOT fire 'seeked'!
+        if (this.video.readyState >= 2) {
+          finishSeek();
+        } else {
+          const onData = () => finishSeek();
+          this.video.addEventListener("loadeddata", onData, { once: true });
+          this.video.addEventListener("canplay", onData, { once: true });
+          // If metadata is ready at t=0 and browser defers loadeddata until play(), mark ready after short grace
+          setTimeout(() => {
+            if (gen === this.generation && !this.ready && !this.failed && this.video.readyState >= 1) {
+              finishSeek();
+            }
+          }, 450);
+        }
         return;
       }
       const onSeeked = () => finishSeek();
@@ -261,9 +274,14 @@ export class VideoTransport {
       } catch (_) {
         finishSeek();
       }
+      setTimeout(() => {
+        if (gen === this.generation && !this.ready && !this.failed && this.video.readyState >= 1) {
+          finishSeek();
+        }
+      }, 1500);
     };
 
-    if (sameSrc) {
+    if (sameUrl && this.video.readyState >= 1) {
       doSeek();
       return;
     }
@@ -276,8 +294,12 @@ export class VideoTransport {
       }, 350);
     }
 
-    this.video.src = fullUrl;
-    this.video.load();
+    if (!sameUrl || !this.video.src) {
+      this.video.src = fullUrl;
+      this.video.load();
+    } else if (this.video.error || this.video.networkState !== 2) {
+      this.video.load();
+    }
     this.video.addEventListener(
       "loadedmetadata",
       () => {
@@ -298,21 +320,27 @@ export class VideoTransport {
     this._endFired = false;
     this.video.pause();
     const target = Math.max(0, t);
-    if (Math.abs(this.video.currentTime - target) < 0.008 && this.video.readyState >= 2) {
+    if (Math.abs(this.video.currentTime - target) < 0.008) {
       this.ready = true;
       if (done) done();
       return;
     }
-    this.video.addEventListener(
-      "seeked",
-      () => {
-        if (gen !== this.generation || this.failed) return;
-        this.ready = true;
-        if (done) done();
-      },
-      { once: true }
-    );
-    this.video.currentTime = target;
+    const finish = () => {
+      if (gen !== this.generation || this.failed || this.ready) return;
+      this.ready = true;
+      if (done) done();
+    };
+    this.video.addEventListener("seeked", finish, { once: true });
+    try {
+      this.video.currentTime = target;
+    } catch (_) {
+      finish();
+    }
+    setTimeout(() => {
+      if (gen === this.generation && !this.ready && !this.failed && this.video.readyState >= 1) {
+        finish();
+      }
+    }, 1500);
   }
 
   play(onBlocked = null) {
@@ -327,22 +355,21 @@ export class VideoTransport {
     }
   }
 
-  unlockFromGesture() {
-    // Prime media element inside a user tap so iOS Safari allows playback after the 15s prologue
+  unlockFromGesture(primeUrl = null) {
+    // Bless the media element for UNMUTED playback inside a user tap gesture (iOS Safari + Android Chrome / WeChat).
+    // Calling play() while muted does NOT lift the audio autoplay restriction in WebKit or Blink.
     if (this._unlocked) return;
     this._unlocked = true;
     try {
-      const prevMuted = this.video.muted;
-      this.video.muted = true;
-      const p = this.video.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => {
-          this.video.pause();
-          this.video.muted = prevMuted;
-        }).catch(() => {
-          this.video.muted = prevMuted;
-        });
+      if (primeUrl && !this.currentUrl) {
+        const fullUrl = new URL(primeUrl, window.location.href).href;
+        this.currentUrl = fullUrl;
+        this.video.src = fullUrl;
       }
+      this.video.muted = false;
+      const p = this.video.play();
+      this.video.pause();
+      if (p && typeof p.catch === "function") p.catch(() => {});
     } catch (_) {}
   }
 

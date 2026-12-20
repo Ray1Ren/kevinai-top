@@ -41,7 +41,7 @@ import {
 } from "./gfx.js";
 import { SPEED_RATES, formatSlotDate } from "./store.js";
 import { SceneClock, Timeline, entryKey } from "./story.js";
-import { assetUrl } from "./media.js";
+import { assetUrl } from "./media.js?v=20261221b";
 
 export const TABS = ["path", "book", "people", "star", "save"];
 

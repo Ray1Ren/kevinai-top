@@ -14,7 +14,7 @@ import {
   setupHiDPI,
   smoothstep,
 } from "./gfx.js";
-import { AssetBank, BackdropPlayer, MediaPreloader, VideoTransport, assetUrl } from "./media.js";
+import { AssetBank, BackdropPlayer, MediaPreloader, VideoTransport, assetUrl } from "./media.js?v=20261221b";
 import { Store, defaultOptions, defaultPosition } from "./store.js";
 import { FPS, SceneClock, StoryEngine, Timeline, entryKey, frameOf, secondsOf } from "./story.js";
 import {
@@ -29,7 +29,7 @@ import {
   renderPrologueOverlay,
   renderSettings,
   renderStageHUD,
-} from "./views.js";
+} from "./views.js?v=20261221b";
 
 function nowSec() {
   return performance.now() / 1000;
@@ -492,7 +492,7 @@ class Game {
 
   beginFromTitle() {
     if (!this.title || this.opening || this.sheet) return;
-    this.main.unlockFromGesture();
+    this.main.unlockFromGesture(assetUrl(this.story.media.main.path));
     this.backdrop.unlockFromGesture();
     const auto = this.store.db.auto;
     if (auto) {
@@ -546,14 +546,21 @@ class Game {
         return;
       }
       if (seq.elapsed >= revealStart) {
-        if (this.main.ready) {
+        if (this.main.ready && !seq.playBlocked) {
           if (!seq.rolling) {
             seq.rolling = true;
             seq.rollRate = this.store.options.speed;
           }
-          if (this.main.paused) this.main.play();
+          if (this.main.paused) {
+            this.main.play(() => {
+              seq.playBlocked = true;
+            });
+          }
         }
-        seq.elapsed = revealStart + (seq.rolling ? this.main.now / seq.rollRate : 0);
+        // Only pace against main.now when the video is actually advancing; NEVER deadlock on mobile!
+        if (seq.rolling && !seq.playBlocked && this.main.now > 0.02) {
+          seq.elapsed = Math.max(seq.elapsed, revealStart + this.main.now / seq.rollRate);
+        }
       }
     }
 
@@ -1115,6 +1122,8 @@ class Game {
   }
 
   executeConfirm(action) {
+    this.main.unlockFromGesture();
+    this.backdrop.unlockFromGesture();
     if (action.kind === "restart") {
       this.enter(defaultPosition());
     } else if (action.kind === "load") {
