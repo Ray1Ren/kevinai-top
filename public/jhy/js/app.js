@@ -14,7 +14,7 @@ import {
   setupHiDPI,
   smoothstep,
 } from "./gfx.js";
-import { AssetBank, BackdropPlayer, MediaPreloader, VideoTransport, assetUrl } from "./media.js?v=20261221b";
+import { AssetBank, BackdropPlayer, MediaPreloader, VideoTransport, assetUrl } from "./media.js?v=20261221c";
 import { Store, defaultOptions, defaultPosition } from "./store.js";
 import { FPS, SceneClock, StoryEngine, Timeline, entryKey, frameOf, secondsOf } from "./story.js";
 import {
@@ -29,7 +29,7 @@ import {
   renderPrologueOverlay,
   renderSettings,
   renderStageHUD,
-} from "./views.js?v=20261221b";
+} from "./views.js?v=20261221c";
 
 function nowSec() {
   return performance.now() / 1000;
@@ -291,10 +291,16 @@ class Game {
       else this.backdrop.tryResume();
     });
 
-    // Retry muted backdrop playback on first user touch (iOS Low Power Mode / WeChat WebView)
-    const wakeBackdrop = () => this.backdrop.tryResume();
+    // Retry muted backdrop playback on real iOS/WeChat user gestures (touchend/click are required on iOS Safari)
+    const wakeBackdrop = () => {
+      if (!this.backdrop.hidden && this.backdrop.wantsPlay && this.backdrop.video.paused) {
+        this.backdrop.tryResume();
+      }
+    };
     window.addEventListener("pointerdown", wakeBackdrop, { passive: true });
     window.addEventListener("touchstart", wakeBackdrop, { passive: true });
+    window.addEventListener("touchend", wakeBackdrop, { passive: true });
+    window.addEventListener("click", wakeBackdrop, { passive: true });
 
     // Mouse move wakes HUD
     this.filmBoxEl.addEventListener("pointermove", (e) => {

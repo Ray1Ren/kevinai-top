@@ -403,26 +403,52 @@ export class BackdropPlayer {
     this.poster = posterEl;
     this.video = videoEl;
     this.key = "";
-    this.hidden = true;
-    this.wantsPlay = false;
+    this.hidden = false;
+    this.wantsPlay = true;
+    this._revealed = false;
 
     const revealIfDecoded = () => {
       if (!this.hidden && this.video.videoWidth > 0 && this.video.readyState >= 2 && !this.video.paused) {
-        this.video.classList.add("ready");
+        this._revealed = true;
+        this.poster.classList.add("revealed");
       }
     };
+    const retryIfWanted = () => {
+      if (!this.hidden && this.wantsPlay && this.video.paused) {
+        this.tryResume();
+      } else {
+        revealIfDecoded();
+      }
+    };
+
     this.video.addEventListener("playing", revealIfDecoded);
     this.video.addEventListener("timeupdate", () => {
       if (this.video.currentTime > 0.02) revealIfDecoded();
     });
+    this.video.addEventListener("loadeddata", retryIfWanted);
+    this.video.addEventListener("canplay", retryIfWanted);
     this.video.addEventListener("error", () => {
-      this.video.classList.remove("ready");
+      this._revealed = false;
+      this.poster.classList.remove("revealed");
     });
+
+    // WeChat iOS/Android WebView autoplay hook
+    document.addEventListener(
+      "WeixinJSBridgeReady",
+      () => {
+        if (!this.hidden && this.wantsPlay) this.tryResume();
+      },
+      false
+    );
+
+    // If native HTML autoplay already started playing during boot, reflect it immediately
+    revealIfDecoded();
   }
 
   stop() {
     this.video.pause();
-    this.video.classList.remove("ready");
+    this._revealed = false;
+    this.poster.classList.remove("revealed");
     this.key = "";
     this.hidden = true;
     this.wantsPlay = false;
@@ -430,35 +456,58 @@ export class BackdropPlayer {
   }
 
   show(key, movieUrl, posterUrl, play) {
+    const wasHidden = this.hidden;
     this.hidden = false;
     this.wantsPlay = Boolean(play);
     this.layer.classList.remove("hidden");
+
+    const fullMovieUrl = movieUrl ? new URL(movieUrl, window.location.href).href : "";
+    const curMovieUrl = this.video.currentSrc || this.video.src || "";
+    const sameMovie = Boolean(fullMovieUrl && curMovieUrl === fullMovieUrl);
+
     if (this.key !== key) {
       this.key = key;
-      // Keep video transparent until a real frame plays so poster.webp is ALWAYS immediately visible
-      this.video.classList.remove("ready");
+      const alreadyPlayingSame = sameMovie && !this.video.paused && this.video.readyState >= 2 && this.video.videoWidth > 0;
+
       if (posterUrl) {
-        this.poster.style.opacity = "0";
-        this.poster.onload = () => {
-          this.poster.style.opacity = "1";
-        };
-        this.poster.src = posterUrl;
-        if (this.poster.complete && this.poster.naturalWidth > 0) {
-          this.poster.style.opacity = "1";
+        const fullPosterUrl = new URL(posterUrl, window.location.href).href;
+        if (this.poster.src !== fullPosterUrl) {
+          this.poster.src = posterUrl;
         }
         this.video.poster = posterUrl;
       }
+
+      if (alreadyPlayingSame) {
+        this._revealed = true;
+        this.poster.classList.add("revealed");
+      } else {
+        this._revealed = false;
+        this.poster.classList.remove("revealed");
+      }
+
       this.video.muted = true;
       this.video.defaultMuted = true;
       this.video.loop = true;
       this.video.playsInline = true;
-      if (movieUrl) {
-        this.video.src = movieUrl;
+      this.video.setAttribute("muted", "");
+      this.video.setAttribute("playsinline", "");
+      this.video.setAttribute("webkit-playsinline", "true");
+
+      if (movieUrl && !sameMovie) {
+        this.video.src = fullMovieUrl;
+        this.video.load();
+      } else if (movieUrl && this.video.readyState === 0 && this.video.networkState !== 2) {
         this.video.load();
       }
     }
+
     if (play) {
       this.tryResume();
+      if (wasHidden) {
+        requestAnimationFrame(() => {
+          if (!this.hidden && this.wantsPlay && this.video.paused) this.tryResume();
+        });
+      }
     } else {
       this.video.pause();
     }
@@ -474,31 +523,54 @@ export class BackdropPlayer {
       if (p && typeof p.then === "function") {
         p.then(() => {
           if (!this.wantsPlay || this.hidden) this.video.pause();
+          else if (this.video.videoWidth > 0 && this.video.readyState >= 2) {
+            this._revealed = true;
+            this.poster.classList.add("revealed");
+          }
         }).catch(() => {});
       }
     } catch (_) {}
   }
 
   tryResume() {
-    if (this.hidden || !this.wantsPlay || !this.video.src) return;
+    if (this.hidden || !this.wantsPlay) return;
+    if (!this.video.src && !this.video.currentSrc) return;
     this.video.muted = true;
     this.video.defaultMuted = true;
-    const p = this.video.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        if (this.video.videoWidth > 0 && this.video.readyState >= 2) {
-          this.video.classList.add("ready");
-        }
-      }).catch(() => {
-        // Blocked by mobile Low Power Mode / WeChat autoplay policy: keep poster cleanly visible!
-        this.video.classList.remove("ready");
-      });
+    this.video.playsInline = true;
+
+    const attempt = () => {
+      if (this.hidden || !this.wantsPlay) return;
+      const p = this.video.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          if (!this.hidden && this.video.videoWidth > 0 && this.video.readyState >= 2) {
+            this._revealed = true;
+            this.poster.classList.add("revealed");
+          }
+        }).catch(() => {
+          // Blocked by mobile Low Power Mode / strict WebView: keep crisp poster covering video
+          if (this.video.paused) {
+            this._revealed = false;
+            this.poster.classList.remove("revealed");
+          }
+        });
+      }
+    };
+
+    attempt();
+    if (this.video.paused && window.WeixinJSBridge && typeof window.WeixinJSBridge.invoke === "function") {
+      try {
+        window.WeixinJSBridge.invoke("getNetworkType", {}, () => {
+          if (!this.hidden && this.wantsPlay && this.video.paused) attempt();
+        });
+      } catch (_) {}
     }
   }
 
   captureExitFrame() {
     if (this.hidden) return null;
-    if (this.video.classList.contains("ready") && this.video.readyState >= 2 && this.video.videoWidth) return this.video;
+    if (this._revealed && this.video.readyState >= 2 && this.video.videoWidth) return this.video;
     if (this.poster.complete && this.poster.naturalWidth) return this.poster;
     return null;
   }

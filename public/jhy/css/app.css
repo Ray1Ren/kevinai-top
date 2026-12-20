@@ -47,6 +47,10 @@ html, body {
 
 .film-box {
   position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background: #020505;
 }
@@ -72,19 +76,23 @@ html, body {
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: 1;
   object-fit: cover;
-  background: transparent;
-  opacity: 0;
-  transition: opacity 0.28s ease;
+  background: #020505;
+  opacity: 1;
   pointer-events: none;
 }
 
-.backdrop-video.ready {
+.backdrop-poster {
+  z-index: 2;
+  object-fit: cover;
   opacity: 1;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
 }
 
-.backdrop-poster {
-  object-fit: cover;
+.backdrop-poster.revealed {
+  opacity: 0;
 }
 
 .portrait-tip {

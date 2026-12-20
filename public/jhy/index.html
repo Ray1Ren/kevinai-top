@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>镜花缘 · 洛城春宴</title>
   <link rel="icon" type="image/png" href="./assets/ui/favicon.png" />
-  <link rel="stylesheet" href="./css/app.css?v=20261221b" />
+  <link rel="stylesheet" href="./css/app.css?v=20261221c" />
   <script src="./config.js"></script>
 </head>
 <body>
@@ -18,10 +18,16 @@
         <video id="video-main-b" class="film-video hidden" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
         <canvas id="video-hold" class="film-canvas hidden"></canvas>
         <video id="video-review" class="film-video hidden" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
-        <div id="backdrop-layer" class="backdrop-layer hidden">
-          <img id="backdrop-poster" class="backdrop-poster" alt="" />
-          <video id="video-backdrop" class="backdrop-video" autoplay muted loop playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
+        <div id="backdrop-layer" class="backdrop-layer">
+          <video id="video-backdrop" class="backdrop-video" src="./assets/chapters/01/home-ch01.mp4" poster="./assets/chapters/01/poster.webp" autoplay muted loop playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
+          <img id="backdrop-poster" class="backdrop-poster" src="./assets/chapters/01/poster.webp" alt="" />
         </div>
+        <script>
+          document.addEventListener("WeixinJSBridgeReady", function () {
+            var v = document.getElementById("video-backdrop");
+            if (v && v.paused) { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+          }, false);
+        </script>
         <canvas id="caption-canvas" class="overlay-canvas passthrough"></canvas>
         <canvas id="fx-canvas" class="overlay-canvas passthrough"></canvas>
         <div id="hud-layer" class="hud-layer"></div>
@@ -48,6 +54,6 @@
   <!-- Hidden video preloader pool -->
   <div id="preload-pool" class="sr-only" aria-hidden="true"></div>
 
-  <script type="module" src="./js/app.js?v=20261221b"></script>
+  <script type="module" src="./js/app.js?v=20261221c"></script>
 </body>
 </html>
