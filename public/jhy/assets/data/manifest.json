@@ -1,5 +1,5 @@
 {
-  "version": "2.22.22-24fps-8bit",
+  "version": "2.22.23-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -186,15 +186,15 @@
       "duration": 54.5
     },
     "s01_SA.mp4": {
-      "bytes": 20477027,
+      "bytes": 23747222,
       "duration": 70.208
     },
     "s01_SB.mp4": {
-      "bytes": 17900735,
+      "bytes": 21194544,
       "duration": 63.75
     },
     "s01_SC.mp4": {
-      "bytes": 19709410,
+      "bytes": 22615164,
       "duration": 73.542
     },
     "s01_TA_AT.mp4": {
@@ -258,7 +258,7 @@
       "duration": 35.272
     },
     "s02_cakeE_chain.mp4": {
-      "bytes": 37836681,
+      "bytes": 39570431,
       "duration": 138.042
     },
     "s02_cakeK_CN.mp4": {
@@ -346,7 +346,7 @@
       "duration": 62.856
     },
     "voyage_base.mp4": {
-      "bytes": 53733376,
+      "bytes": 64962416,
       "duration": 178.958
     },
     "voyage_ov_gate_1.mp4": {
