@@ -7,16 +7,16 @@
   <meta name="theme-color" content="#040b0e" />
   <title>镜花缘 · 序章</title>
   <link rel="icon" type="image/png" href="./assets/ui/favicon.png" />
-  <link rel="stylesheet" href="./css/app.css?v=20261230c" />
-  <script src="./config.js?v=20261230c"></script>
+  <link rel="stylesheet" href="./css/app.css?v=20261230d" />
+  <script src="./config.js?v=20261230d"></script>
 </head>
 <body>
   <div id="viewport" class="viewport">
     <div id="stage" class="stage" tabindex="0" aria-label="镜花缘 · 序章">
       <div id="film-box" class="film-box">
         <!-- Double-buffered A/B video playback slots -->
-        <video id="video-a" class="film-video" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
-        <video id="video-b" class="film-video is-hidden" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
+        <video id="video-a" class="film-video is-active" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
+        <video id="video-b" class="film-video is-standby" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
         <!-- Voyage 6-slot dynamic memory video overlay (muted, frame-synced to base) -->
         <video id="video-overlay" class="film-video film-video-overlay is-hidden" muted playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
         <!-- Freeze-frame bridge canvas preventing any black flash on transition -->
@@ -83,6 +83,6 @@
       }
     }, false);
   </script>
-  <script type="module" src="./js/app.js?v=20261230c"></script>
+  <script type="module" src="./js/app.js?v=20261230d"></script>
 </body>
 </html>

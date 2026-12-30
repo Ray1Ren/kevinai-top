@@ -87,20 +87,29 @@ html, body {
   will-change: transform;
 }
 
-.film-video-overlay {
+.film-video.is-active {
   z-index: 2;
+}
+
+.film-video.is-standby {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.film-video-overlay {
+  z-index: 3;
   background: transparent;
   pointer-events: none;
 }
 
 .hold-canvas {
-  z-index: 3;
+  z-index: 4;
   object-fit: contain;
   pointer-events: none;
 }
 
 .home-backdrop {
-  z-index: 4;
+  z-index: 5;
   background: #030a0d;
 }
 

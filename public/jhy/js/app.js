@@ -8,6 +8,7 @@ import {
   BE_SPECS,
   computePrologueSettlement,
   getVoyagePlan,
+  applyManifestOffsets,
 } from "./story.js";
 import { MediaEngine, assetUrl, mediaUrl } from "./media.js";
 import { UIController } from "./ui.js";
@@ -140,13 +141,25 @@ class PrologueApp {
     this.subtitles = subs;
     this.lyrics = lyr.voyage || [];
     this.manifest = mani;
+    applyManifestOffsets(mani);
 
-    const firstNode = this.savedState?.nodeId && NODES[this.savedState.nodeId] ? this.savedState.nodeId : "s01_hwar";
+    const firstNode = this.savedState?.nodeId && NODES[this.savedState.nodeId] ? this.savedState.nodeId : "s01_act1_open";
     const firstFile = NODES[firstNode].file;
     this.media.preloader.setPinned([mediaUrl(firstFile)]);
-    await this.media.preloader.ensure(mediaUrl(firstFile));
-    // Also warm second step in background
-    this.media.preloader.prefetch([mediaUrl("s01_J.mp4")]);
+    this.media.preloader.prefetch([mediaUrl(firstFile)], true);
+    // Warm standby slot via Range 206 for fast startup while Blob finishes in background
+    this.media.warmStandby(firstFile, 0);
+    await Promise.race([
+      this.media.preloader.ensure(mediaUrl(firstFile)),
+      new Promise((resolve) => {
+        const check = () => {
+          if (this.media.standbyReady || this.media.preloader.has(mediaUrl(firstFile))) return resolve();
+          setTimeout(check, 60);
+        };
+        check();
+        setTimeout(resolve, 2500);
+      }),
+    ]);
 
     this.bootReady = true;
     if (this.screen === "home") {
@@ -266,7 +279,7 @@ class PrologueApp {
     this.media.unlockFromGesture();
     this.media.audio.stopHomeBgm();
     this.answers = {};
-    this.enterNode("s01_hwar", { start: 0, holdFrame: false });
+    this.enterNode("s01_act1_open", { start: 0, holdFrame: false });
   }
 
   goHome() {
@@ -278,6 +291,7 @@ class PrologueApp {
     this.inWaitLoop = false;
     this.voyagePlan = null;
     this.media.epoch += 1;
+    this.media.transitioning = false;
     this.media.pause();
     this.media.hideOverlay();
     this.media.audio.stopLoop();
@@ -488,21 +502,26 @@ class PrologueApp {
     this.ui.showChoice(q, (idx) => this.chooseOption(idx));
 
     // Aggressively prefetch all branch targets right now
-    const branchFiles = q.options.map((o) => NODES[o.next]?.file).filter(Boolean).map(mediaUrl);
-    if (q.timeoutNext && NODES[q.timeoutNext]) branchFiles.push(mediaUrl(NODES[q.timeoutNext].file));
+    const resolveTarget = (t) => (typeof t === "function" ? t(this.answers) : t);
+    const branchFiles = q.options.map((o) => NODES[resolveTarget(o.next)]?.file).filter(Boolean).map(mediaUrl);
+    if (q.timeoutNext) {
+      const tNode = resolveTarget(q.timeoutNext);
+      if (NODES[tNode]) branchFiles.push(mediaUrl(NODES[tNode].file));
+    }
     this.media.preloader.prefetch(branchFiles, true);
   }
 
   chooseOption(idx) {
     const q = this.activeChoice;
     if (!q) return;
+    const resolveTarget = (t) => (typeof t === "function" ? t(this.answers) : t);
     let nextNode = null;
     if (idx === q.timeout && q.timeoutNext) {
       this.answers[q.id] = q.timeout;
-      nextNode = q.timeoutNext;
+      nextNode = resolveTarget(q.timeoutNext);
     } else if (q.options[idx]) {
       this.answers[q.id] = idx;
-      nextNode = q.options[idx].next;
+      nextNode = resolveTarget(q.options[idx].next);
     }
     if (!nextNode) return;
     this.activeChoice = null;
@@ -777,7 +796,7 @@ class PrologueApp {
   /* ================= Main RAF Loop ================= */
   tick() {
     requestAnimationFrame(() => this.tick());
-    if (this.screen !== "playing" || this.storylineOpen) return;
+    if (this.screen !== "playing" || this.storylineOpen || this.media.transitioning) return;
 
     const node = NODES[this.nodeId];
     if (!node) return;
@@ -874,6 +893,8 @@ class PrologueApp {
       get: () => ({
         screen: this.screen,
         nodeId: this.nodeId,
+        currentFile: this.media.currentFile,
+        transitioning: this.media.transitioning,
         currentTime: Number(this.media.now.toFixed(3)),
         duration: Number(this.media.duration.toFixed(3)),
         paused: this.paused,

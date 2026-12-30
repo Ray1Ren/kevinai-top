@@ -1,27 +1,132 @@
 {
-  "version": "2.22.8-hd",
-  "chainOffsets": {
-    "court": {
-      "court": 0.0,
-      "burn": 22.059,
-      "cup": 46.535,
-      "wrist": 61.596,
-      "letter": 90.596,
-      "interrupt": 118.721,
-      "reject": 123.846,
-      "threat": 138.146
+  "version": "2.22.8-cinema",
+  "mergedOffsets": {
+    "s01_act1_open": {
+      "H_WAR": 0.0,
+      "J": 31.4167,
+      "WK": 92.4167,
+      "_total": 125.8333
     },
-    "cheekDebtInk": {
-      "cheek": 0.0,
-      "debt": 47.364,
-      "ink": 87.864
+    "s01_TA_AT": {
+      "TA": 0.0,
+      "AT": 19.4167,
+      "_total": 41.75
     },
-    "release": {
-      "D00": 0.0,
-      "releaseEdict": 11.266,
-      "releaseCommon": 94.201
+    "s01_TB_AT": {
+      "TB": 0.0,
+      "AT": 22.0,
+      "_total": 44.3333
     },
-    "sealFaceStart": 20.626
+    "s01_TC_CT": {
+      "TC": 0.0,
+      "CT": 36.0,
+      "_total": 58.3333
+    },
+    "s01_act2_feast": {
+      "JL": 0.0,
+      "P": 81.7917,
+      "P05": 90.9167,
+      "G": 94.9167,
+      "_total": 169.0833
+    },
+    "s01_AS_D": {
+      "AS": 0.0,
+      "D": 60.6667,
+      "_total": 89.9583
+    },
+    "s01_R_BF": {
+      "R": 0.0,
+      "BF": 25.5,
+      "_total": 54.5
+    },
+    "s01_dusk_to_dawn": {
+      "DV": 0.0,
+      "Y": 37.9167,
+      "RM": 85.2083,
+      "N": 103.0,
+      "_total": 113.4167
+    },
+    "s02_escort_A": {
+      "chains": 0.0,
+      "west": 8.7917,
+      "cellA": 15.25,
+      "_total": 61.4167
+    },
+    "s02_escort_AP": {
+      "chains": 0.0,
+      "hide": 8.7917,
+      "cellAP": 20.0833,
+      "_total": 66.5417
+    },
+    "s02_escort_B": {
+      "beg": 0.0,
+      "west": 33.75,
+      "cellB": 40.2083,
+      "_total": 88.25
+    },
+    "s02_escort_BP": {
+      "beg": 0.0,
+      "hide": 33.75,
+      "cellBP": 45.0417,
+      "_total": 91.625
+    },
+    "s02_escort_T": {
+      "lateCloak": 0.0,
+      "west": 10.375,
+      "cellT": 15.5,
+      "_total": 62.625
+    },
+    "s02_escort_TP": {
+      "lateCloak": 0.0,
+      "hide": 10.375,
+      "cellTP": 20.3333,
+      "_total": 67.4583
+    },
+    "s02_visit_chain": {
+      "gripA": 0.0,
+      "visit": 12.0,
+      "bread": 44.0,
+      "_total": 62.875
+    },
+    "s02_cakeK_CN": {
+      "cakeK": 0.0,
+      "CN": 17.0417,
+      "_total": 27.5417
+    },
+    "s02_cakeE_chain": {
+      "cakeE": 0.0,
+      "cheek": 16.1667,
+      "debt": 63.4583,
+      "ink": 103.9583,
+      "_total": 138.0833
+    },
+    "s02_soupE_thought": {
+      "soupE": 0.0,
+      "thought": 11.75,
+      "_total": 23.75
+    },
+    "s02_soupR_thought": {
+      "soupR": 0.0,
+      "thought": 8.0,
+      "_total": 20.0
+    },
+    "s02_cc_release_chain": {
+      "CC": 0.0,
+      "D00": 35.9167,
+      "releaseEdict": 47.1667,
+      "releaseCommon": 130.0417,
+      "_total": 175.0417
+    }
+  },
+  "courtOffsets": {
+    "court": 0.0,
+    "burn": 22.059,
+    "cup": 46.535,
+    "wrist": 61.596,
+    "letter": 90.596,
+    "interrupt": 118.721,
+    "reject": 123.846,
+    "threat": 138.146
   },
   "media": {
     "echo_maiyou.m4a": {
@@ -40,21 +145,13 @@
       "bytes": 2992288,
       "duration": 9.0
     },
-    "s01_AS.mp4": {
-      "bytes": 13158477,
-      "duration": 60.708
-    },
-    "s01_AT.mp4": {
-      "bytes": 6104388,
-      "duration": 22.35
+    "s01_AS_D.mp4": {
+      "bytes": 21279284,
+      "duration": 89.958
     },
     "s01_B2.mp4": {
       "bytes": 7894295,
       "duration": 34.875
-    },
-    "s01_BF.mp4": {
-      "bytes": 6399008,
-      "duration": 29.0
     },
     "s01_BF_wait.m4a": {
       "bytes": 230940,
@@ -68,22 +165,6 @@
       "bytes": 6657485,
       "duration": 29.917
     },
-    "s01_CT.mp4": {
-      "bytes": 6118956,
-      "duration": 22.35
-    },
-    "s01_D.mp4": {
-      "bytes": 6645134,
-      "duration": 29.333
-    },
-    "s01_DV.mp4": {
-      "bytes": 8517466,
-      "duration": 37.936
-    },
-    "s01_G.mp4": {
-      "bytes": 24495581,
-      "duration": 74.167
-    },
     "s01_G_wait.m4a": {
       "bytes": 215608,
       "duration": 17.5
@@ -91,14 +172,6 @@
     "s01_G_wait.mp4": {
       "bytes": 1070714,
       "duration": 4.333
-    },
-    "s01_J.mp4": {
-      "bytes": 20316844,
-      "duration": 61.0
-    },
-    "s01_JL.mp4": {
-      "bytes": 26088242,
-      "duration": 81.792
     },
     "s01_JL_hold.m4a": {
       "bytes": 12378,
@@ -108,21 +181,9 @@
       "bytes": 25182,
       "duration": 2.0
     },
-    "s01_N.mp4": {
-      "bytes": 2890061,
-      "duration": 10.417
-    },
-    "s01_P_P05.mp4": {
-      "bytes": 4686233,
-      "duration": 13.167
-    },
-    "s01_R.mp4": {
-      "bytes": 5553335,
-      "duration": 25.5
-    },
-    "s01_RM.mp4": {
-      "bytes": 4850244,
-      "duration": 17.792
+    "s01_R_BF.mp4": {
+      "bytes": 12890654,
+      "duration": 54.5
     },
     "s01_SA.mp4": {
       "bytes": 14941945,
@@ -136,21 +197,17 @@
       "bytes": 15481958,
       "duration": 73.542
     },
-    "s01_TA.mp4": {
-      "bytes": 5395145,
-      "duration": 19.417
+    "s01_TA_AT.mp4": {
+      "bytes": 10331685,
+      "duration": 41.75
     },
-    "s01_TB.mp4": {
-      "bytes": 6132280,
-      "duration": 22.0
+    "s01_TB_AT.mp4": {
+      "bytes": 11106400,
+      "duration": 44.333
     },
-    "s01_TC.mp4": {
-      "bytes": 7793907,
-      "duration": 36.0
-    },
-    "s01_WK.mp4": {
-      "bytes": 7531829,
-      "duration": 33.458
+    "s01_TC_CT.mp4": {
+      "bytes": 14492508,
+      "duration": 58.333
     },
     "s01_WK_wait.m4a": {
       "bytes": 443446,
@@ -160,13 +217,17 @@
       "bytes": 1450359,
       "duration": 5.0
     },
-    "s01_Y.mp4": {
-      "bytes": 10311889,
-      "duration": 47.333
+    "s01_act1_open.mp4": {
+      "bytes": 40820601,
+      "duration": 125.833
     },
-    "s01_hwar.mp4": {
-      "bytes": 10558365,
-      "duration": 31.417
+    "s01_act2_feast.mp4": {
+      "bytes": 46294309,
+      "duration": 169.083
+    },
+    "s01_dusk_to_dawn.mp4": {
+      "bytes": 26629912,
+      "duration": 113.416
     },
     "s02_AC.mp4": {
       "bytes": 5323625,
@@ -180,25 +241,9 @@
       "bytes": 8871020,
       "duration": 46.333
     },
-    "s02_CC.mp4": {
-      "bytes": 6933961,
-      "duration": 35.917
-    },
-    "s02_CN.mp4": {
-      "bytes": 2561432,
-      "duration": 10.5
-    },
-    "s02_beg.mp4": {
-      "bytes": 7446042,
-      "duration": 33.783
-    },
     "s02_boots.mp4": {
       "bytes": 3975081,
       "duration": 16.792
-    },
-    "s02_bread.mp4": {
-      "bytes": 4391651,
-      "duration": 18.875
     },
     "s02_breadWait.mp4": {
       "bytes": 1459706,
@@ -212,73 +257,57 @@
       "bytes": 6897310,
       "duration": 35.272
     },
-    "s02_cakeE.mp4": {
-      "bytes": 3813336,
-      "duration": 16.167
+    "s02_cakeE_chain.mp4": {
+      "bytes": 26002013,
+      "duration": 138.083
     },
-    "s02_cakeK.mp4": {
-      "bytes": 3910997,
-      "duration": 17.083
+    "s02_cakeK_CN.mp4": {
+      "bytes": 6022074,
+      "duration": 27.542
     },
-    "s02_cellA.mp4": {
-      "bytes": 8026960,
-      "duration": 46.208
-    },
-    "s02_cellAP.mp4": {
-      "bytes": 8023459,
-      "duration": 46.458
-    },
-    "s02_cellB.mp4": {
-      "bytes": 8335158,
-      "duration": 48.042
-    },
-    "s02_cellBP.mp4": {
-      "bytes": 8040506,
-      "duration": 46.625
-    },
-    "s02_cellT.mp4": {
-      "bytes": 8181181,
-      "duration": 47.125
-    },
-    "s02_cellTP.mp4": {
-      "bytes": 8079007,
-      "duration": 47.125
-    },
-    "s02_chains.mp4": {
-      "bytes": 2503036,
-      "duration": 8.8
-    },
-    "s02_cheek_debt_ink.mp4": {
-      "bytes": 22009572,
-      "duration": 121.958
+    "s02_cc_release_chain.mp4": {
+      "bytes": 46300054,
+      "duration": 175.042
     },
     "s02_court_chain.mp4": {
       "bytes": 28913238,
       "duration": 156.328
     },
+    "s02_escort_A.mp4": {
+      "bytes": 11046769,
+      "duration": 61.417
+    },
+    "s02_escort_AP.mp4": {
+      "bytes": 11916254,
+      "duration": 66.541
+    },
+    "s02_escort_B.mp4": {
+      "bytes": 15867175,
+      "duration": 88.25
+    },
+    "s02_escort_BP.mp4": {
+      "bytes": 16440307,
+      "duration": 91.625
+    },
+    "s02_escort_T.mp4": {
+      "bytes": 11281009,
+      "duration": 62.625
+    },
+    "s02_escort_TP.mp4": {
+      "bytes": 12028555,
+      "duration": 67.458
+    },
     "s02_gate.mp4": {
       "bytes": 1181346,
       "duration": 4.0
-    },
-    "s02_gripA.mp4": {
-      "bytes": 3163465,
-      "duration": 12.0
     },
     "s02_gripF.mp4": {
       "bytes": 3653874,
       "duration": 13.5
     },
-    "s02_hide.mp4": {
-      "bytes": 3146601,
-      "duration": 11.333
-    },
     "s02_judge.mp4": {
       "bytes": 1563377,
       "duration": 6.875
-    },
-    "s02_lateCloak.mp4": {
-      "bytes": 2999132,
-      "duration": 10.375
     },
     "s02_pen.mp4": {
       "bytes": 933851,
@@ -292,10 +321,6 @@
       "bytes": 38944545,
       "duration": 115.832
     },
-    "s02_release_chain.mp4": {
-      "bytes": 29734027,
-      "duration": 139.125
-    },
     "s02_resist.mp4": {
       "bytes": 25653326,
       "duration": 96.292
@@ -308,25 +333,17 @@
       "bytes": 5060667,
       "duration": 27.283
     },
-    "s02_soupE.mp4": {
-      "bytes": 2866862,
-      "duration": 11.766
+    "s02_soupE_thought.mp4": {
+      "bytes": 5068404,
+      "duration": 23.75
     },
-    "s02_soupR.mp4": {
-      "bytes": 1934300,
-      "duration": 8.016
+    "s02_soupR_thought.mp4": {
+      "bytes": 4236457,
+      "duration": 20.0
     },
-    "s02_thought.mp4": {
-      "bytes": 2637993,
-      "duration": 12.0
-    },
-    "s02_visit.mp4": {
-      "bytes": 5996586,
-      "duration": 32.0
-    },
-    "s02_west.mp4": {
-      "bytes": 1882946,
-      "duration": 6.458
+    "s02_visit_chain.mp4": {
+      "bytes": 13032927,
+      "duration": 62.875
     },
     "voyage_base.mp4": {
       "bytes": 48550757,

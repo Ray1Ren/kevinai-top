@@ -1,6 +1,10 @@
 /**
- * 《镜花缘 · 序章》剧情状态机与文案表
+ * 《镜花缘 · 序章》剧情状态机与文案表（连贯长段合并版）
  */
+
+function escortDest(route, answers) {
+  return `s02_escort_${route}${answers["S01-Q3"] === 0 ? "P" : ""}`;
+}
 
 export const QUESTIONS = {
   "S01-Q1": {
@@ -9,9 +13,9 @@ export const QUESTIONS = {
     limit: 0,
     timeout: -1,
     options: [
-      { key: "1A", label: "掏十文请二位喝茶", flag: "TEN_COINS", next: "s01_TA" },
-      { key: "1B", label: "只剩饭钱，改天请酒", flag: "HONEST_POOR", next: "s01_TB" },
-      { key: "1C", label: "拿题字逼掌柜垫钱", flag: "INNKEEPER_PAY", next: "s01_TC" },
+      { key: "1A", label: "掏十文请二位喝茶", flag: "TEN_COINS", next: () => "s01_TA_AT" },
+      { key: "1B", label: "只剩饭钱，改天请酒", flag: "HONEST_POOR", next: () => "s01_TB_AT" },
+      { key: "1C", label: "拿题字逼掌柜垫钱", flag: "INNKEEPER_PAY", next: () => "s01_TC_CT" },
     ],
   },
   "S01-Q2": {
@@ -20,9 +24,9 @@ export const QUESTIONS = {
     limit: 0,
     timeout: -1,
     options: [
-      { key: "2A", label: "指着杏花，借花点破", flag: "DAYA", next: "s01_AS" },
-      { key: "2B", label: "抬出圣人，拿御赐压他", flag: "DAYB_BLUFF", next: "s01_B2" },
-      { key: "2C", label: "低头赔笑，敬酒认个栽", flag: "DAYC_YIELD", next: "s01_C2" },
+      { key: "2A", label: "指着杏花，借花点破", flag: "DAYA", next: () => "s01_AS_D" },
+      { key: "2B", label: "抬出圣人，拿御赐压他", flag: "DAYB_BLUFF", next: () => "s01_B2" },
+      { key: "2C", label: "低头赔笑，敬酒认个栽", flag: "DAYC_YIELD", next: () => "s01_C2" },
     ],
   },
   "S01-Q3": {
@@ -31,9 +35,9 @@ export const QUESTIONS = {
     limit: 0,
     timeout: -1,
     options: [
-      { key: "3A", label: "接下红帖，应了这亲事", flag: "reply-d", next: "s01_SA" },
-      { key: "3B", label: "我有妻女，这帖不能收", flag: "reply-c", next: "s01_SB" },
-      { key: "3C", label: "拿酒泼地契，我不卖！", flag: "reply-b", next: "s01_SC" },
+      { key: "3A", label: "接下红帖，应了这亲事", flag: "reply-d", next: () => "s01_SA" },
+      { key: "3B", label: "我有妻女，这帖不能收", flag: "reply-c", next: () => "s01_SB" },
+      { key: "3C", label: "拿酒泼地契，我不卖！", flag: "reply-b", next: () => "s01_SC" },
     ],
   },
   "S02-Q1": {
@@ -42,11 +46,11 @@ export const QUESTIONS = {
     limit: 8.0,
     timeout: 3,
     options: [
-      { key: "1A", label: "老实戴链，跟他们走", flag: "CALM", next: "s02_chains" },
-      { key: "1B", label: "扑过去求周兄作证！", flag: "BEGGED_ZHOU", next: "s02_beg" },
-      { key: "1C", label: "不服！跪雨里求见圣人", flag: "RESIST", next: "s02_AC" },
+      { key: "1A", label: "老实戴链，跟他们走", flag: "CALM", next: (ans) => escortDest("A", ans) },
+      { key: "1B", label: "扑过去求周兄作证！", flag: "BEGGED_ZHOU", next: (ans) => escortDest("B", ans) },
+      { key: "1C", label: "不服！跪雨里求见圣人", flag: "RESIST", next: () => "s02_AC" },
     ],
-    timeoutNext: "s02_lateCloak",
+    timeoutNext: (ans) => escortDest("T", ans),
   },
   "S02-Q2": {
     id: "S02-Q2",
@@ -54,9 +58,9 @@ export const QUESTIONS = {
     limit: 0,
     timeout: -1,
     options: [
-      { key: "2A", label: "我认了，求他放过妻女", flag: "CONFESS", next: "s02_sign" },
-      { key: "2B", label: "我没谋反，宁死不画！", flag: "HOLD", next: "s02_resist" },
-      { key: "2C", label: "扑上去，把家书抢回来！", flag: "GRAB", next: "s02_cage" },
+      { key: "2A", label: "我认了，求他放过妻女", flag: "CONFESS", next: () => "s02_sign" },
+      { key: "2B", label: "我没谋反，宁死不画！", flag: "HOLD", next: () => "s02_resist" },
+      { key: "2C", label: "扑上去，把家书抢回来！", flag: "GRAB", next: () => "s02_cage" },
     ],
   },
   "S02-Q2b": {
@@ -65,8 +69,8 @@ export const QUESTIONS = {
     limit: 0,
     timeout: -1,
     options: [
-      { key: "A", label: "抓起灰饼，硬咽下去", flag: "ATE", next: "s02_cakeE" },
-      { key: "B", label: "饿死不吃，一脚踢出去", flag: "KICKED", next: "s02_cakeK" },
+      { key: "A", label: "抓起灰饼，硬咽下去", flag: "ATE", next: () => "s02_cakeE_chain" },
+      { key: "B", label: "饿死不吃，一脚踢出去", flag: "KICKED", next: () => "s02_cakeK_CN" },
     ],
   },
   "S02-Q2c": {
@@ -75,8 +79,8 @@ export const QUESTIONS = {
     limit: 0,
     timeout: -1,
     options: [
-      { key: "A", label: "先扒两口，留命要紧", flag: "ATE", next: "s02_soupE" },
-      { key: "B", label: "推开热碗，绝不低头", flag: "REFUSED", next: "s02_soupR" },
+      { key: "A", label: "先扒两口，留命要紧", flag: "ATE", next: () => "s02_soupE_thought" },
+      { key: "B", label: "推开热碗，绝不低头", flag: "REFUSED", next: () => "s02_soupR_thought" },
     ],
   },
   "S02-Q3": {
@@ -85,9 +89,9 @@ export const QUESTIONS = {
     limit: 0,
     timeout: -1,
     options: [
-      { key: "3A", label: "写吧，保官接妻女要紧", flag: "BETRAY", next: "s02_CA" },
-      { key: "3B", label: "瞎编个假铺子先糊弄", flag: "FAKE", next: "s02_CB" },
-      { key: "3C", label: "扫翻毛笔，宁死不卖友", flag: "SWEEP", next: "s02_CC" },
+      { key: "3A", label: "写吧，保官接妻女要紧", flag: "BETRAY", next: () => "s02_CA" },
+      { key: "3B", label: "瞎编个假铺子先糊弄", flag: "FAKE", next: () => "s02_CB" },
+      { key: "3C", label: "扫翻毛笔，宁死不卖友", flag: "SWEEP", next: () => "s02_cc_release_chain" },
     ],
   },
 };
@@ -179,7 +183,7 @@ export const BE_SPECS = {
     line: "唐公子别怪老奴心狠。我家小姐要嫁的是探花郎，不是刚出制狱的废人。",
     echoAudio: null,
     rewindLabel: "回春宴改选红帖",
-    rewindTarget: { node: "s01_BF", start: 23.8 },
+    rewindTarget: { node: "s01_R_BF", start: 49.2 },
   },
 };
 
@@ -288,134 +292,77 @@ export function computePrologueSettlement(answers) {
 }
 
 /**
- * All playable nodes in Prologue v2.
- * Each node defines its media file, subtitles key, speed/seek rules, QTEs, choice triggers, and routing.
+ * Merged continuous cinema scene nodes (cuts ONLY at real interactive choices & endings!).
  */
 export const NODES = {
   // === 第一场 · 洛城春宴 ===
-  s01_hwar: {
-    file: "s01_hwar.mp4",
-    subKey: "s01_hwar",
+  s01_act1_open: {
+    file: "s01_act1_open.mp4",
+    subKey: "s01_act1_open",
     scene: 1,
-    next: () => "s01_J",
-    lookahead: () => ["s01_J"],
-  },
-  s01_J: {
-    file: "s01_J.mp4",
-    subKey: "s01_J",
-    scene: 1,
-    qte: { type: "jade", at: 22.208, duration: 3.5, holdAudio: "s01_J_hold.m4a" },
-    next: () => "s01_WK",
-    lookahead: () => ["s01_WK"],
-  },
-  s01_WK: {
-    file: "s01_WK.mp4",
-    subKey: "s01_WK",
-    scene: 1,
+    qte: { type: "jade", at: 31.4167 + 22.208, duration: 3.5, holdAudio: "s01_J_hold.m4a" },
     choiceOnEnd: "S01-Q1",
     waitLoop: { file: "s01_WK_wait.mp4", audio: "s01_WK_wait.m4a" },
-    lookahead: () => ["s01_WK_wait.mp4", "s01_TA", "s01_TB", "s01_TC"],
+    lookahead: () => ["s01_WK_wait.mp4", "s01_TA_AT", "s01_TB_AT", "s01_TC_CT"],
   },
-  s01_TA: {
-    file: "s01_TA.mp4",
-    subKey: "s01_TA",
+  s01_TA_AT: {
+    file: "s01_TA_AT.mp4",
+    subKey: "s01_TA_AT",
     scene: 1,
-    next: () => "s01_AT",
-    lookahead: () => ["s01_AT", "s01_JL"],
+    next: () => "s01_act2_feast",
+    lookahead: () => ["s01_act2_feast"],
   },
-  s01_TB: {
-    file: "s01_TB.mp4",
-    subKey: "s01_TB",
+  s01_TB_AT: {
+    file: "s01_TB_AT.mp4",
+    subKey: "s01_TB_AT",
     scene: 1,
-    next: () => "s01_AT",
-    lookahead: () => ["s01_AT", "s01_JL"],
+    next: () => "s01_act2_feast",
+    lookahead: () => ["s01_act2_feast"],
   },
-  s01_TC: {
-    file: "s01_TC.mp4",
-    subKey: "s01_TC",
+  s01_TC_CT: {
+    file: "s01_TC_CT.mp4",
+    subKey: "s01_TC_CT",
     scene: 1,
-    next: () => "s01_CT",
-    lookahead: () => ["s01_CT", "s01_JL"],
+    next: () => "s01_act2_feast",
+    lookahead: () => ["s01_act2_feast"],
   },
-  s01_AT: {
-    file: "s01_AT.mp4",
-    subKey: "s01_AT",
-    scene: 1,
-    next: () => "s01_JL",
-    lookahead: () => ["s01_JL"],
-  },
-  s01_CT: {
-    file: "s01_CT.mp4",
-    subKey: "s01_CT",
-    scene: 1,
-    next: () => "s01_JL",
-    lookahead: () => ["s01_JL"],
-  },
-  s01_JL: {
-    file: "s01_JL.mp4",
-    subKey: "s01_JL",
+  s01_act2_feast: {
+    file: "s01_act2_feast.mp4",
+    subKey: "s01_act2_feast",
     scene: 1,
     qte: { type: "latch", at: 0.958, resumeAt: 1.083, duration: 3.4, holdAudio: "s01_JL_hold.m4a" },
-    next: () => "s01_P_P05",
-    lookahead: () => ["s01_P_P05", "s01_G"],
-  },
-  s01_P_P05: {
-    file: "s01_P_P05.mp4",
-    subKey: "s01_P_P05",
-    scene: 1,
-    next: () => "s01_G",
-    lookahead: () => ["s01_G"],
-  },
-  s01_G: {
-    file: "s01_G.mp4",
-    subKey: "s01_G",
-    scene: 1,
-    cuiNameplate: { start: 36.125, end: 38.625 },
-    choiceAt: 72.875,
+    cuiNameplate: { start: 95.0 + 36.125, end: 95.0 + 38.625 },
+    choiceAt: 95.0 + 72.875,
     choiceId: "S01-Q2",
     waitLoop: { file: "s01_G_wait.mp4", audio: "s01_G_wait.m4a" },
-    lookahead: () => ["s01_G_wait.mp4", "s01_AS", "s01_B2", "s01_C2"],
+    lookahead: () => ["s01_G_wait.mp4", "s01_AS_D", "s01_B2", "s01_C2"],
   },
-  s01_AS: {
-    file: "s01_AS.mp4",
-    subKey: "s01_AS",
+  s01_AS_D: {
+    file: "s01_AS_D.mp4",
+    subKey: "s01_AS_D",
     scene: 1,
-    next: () => "s01_D",
-    lookahead: () => ["s01_D", "s01_R"],
-  },
-  s01_D: {
-    file: "s01_D.mp4",
-    subKey: "s01_D",
-    scene: 1,
-    next: () => ({ node: "s01_R", start: 0.0 }),
-    lookahead: () => ["s01_R", "s01_BF"],
+    next: () => ({ node: "s01_R_BF", start: 0.0 }),
+    lookahead: () => ["s01_R_BF"],
   },
   s01_B2: {
     file: "s01_B2.mp4",
     subKey: "s01_B2",
     scene: 1,
-    next: () => ({ node: "s01_R", start: 1.0 }),
-    lookahead: () => ["s01_R", "s01_BF"],
+    next: () => ({ node: "s01_R_BF", start: 1.0 }),
+    lookahead: () => ["s01_R_BF"],
   },
   s01_C2: {
     file: "s01_C2.mp4",
     subKey: "s01_C2",
     scene: 1,
-    next: () => ({ node: "s01_R", start: 1.0 }),
-    lookahead: () => ["s01_R", "s01_BF"],
+    next: () => ({ node: "s01_R_BF", start: 1.0 }),
+    lookahead: () => ["s01_R_BF"],
   },
-  s01_R: {
-    file: "s01_R.mp4",
-    subKey: "s01_R",
+  s01_R_BF: {
+    file: "s01_R_BF.mp4",
+    subKey: "s01_R_BF",
     scene: 1,
-    next: () => "s01_BF",
-    lookahead: () => ["s01_BF"],
-  },
-  s01_BF: {
-    file: "s01_BF.mp4",
-    subKey: "s01_BF",
-    scene: 1,
-    choiceAt: 24.0,
+    choiceAt: 25.5 + 24.0,
     choiceId: "S01-Q3",
     waitLoop: { file: "s01_BF_wait.mp4", audio: "s01_BF_wait.m4a" },
     lookahead: () => ["s01_BF_wait.mp4", "s01_SA", "s01_SB", "s01_SC"],
@@ -425,47 +372,26 @@ export const NODES = {
     subKey: "s01_SA",
     scene: 1,
     witnessBadge: { start: 23.542, end: 26.542 },
-    next: () => "s01_DV",
-    lookahead: () => ["s01_DV"],
+    next: () => "s01_dusk_to_dawn",
+    lookahead: () => ["s01_dusk_to_dawn"],
   },
   s01_SB: {
     file: "s01_SB.mp4",
     subKey: "s01_SB",
     scene: 1,
-    next: () => "s01_DV",
-    lookahead: () => ["s01_DV"],
+    next: () => "s01_dusk_to_dawn",
+    lookahead: () => ["s01_dusk_to_dawn"],
   },
   s01_SC: {
     file: "s01_SC.mp4",
     subKey: "s01_SC",
     scene: 1,
-    next: () => "s01_DV",
-    lookahead: () => ["s01_DV"],
+    next: () => "s01_dusk_to_dawn",
+    lookahead: () => ["s01_dusk_to_dawn"],
   },
-  s01_DV: {
-    file: "s01_DV.mp4",
-    subKey: "s01_DV",
-    scene: 1,
-    next: () => "s01_Y",
-    lookahead: () => ["s01_Y", "s01_RM"],
-  },
-  s01_Y: {
-    file: "s01_Y.mp4",
-    subKey: "s01_Y",
-    scene: 1,
-    next: () => "s01_RM",
-    lookahead: () => ["s01_RM", "s01_N"],
-  },
-  s01_RM: {
-    file: "s01_RM.mp4",
-    subKey: "s01_RM",
-    scene: 1,
-    next: () => "s01_N",
-    lookahead: () => ["s01_N", "s02_rain"],
-  },
-  s01_N: {
-    file: "s01_N.mp4",
-    subKey: null,
+  s01_dusk_to_dawn: {
+    file: "s01_dusk_to_dawn.mp4",
+    subKey: "s01_dusk_to_dawn",
     scene: 1,
     next: () => "s02_rain",
     lookahead: () => ["s02_rain"],
@@ -477,7 +403,7 @@ export const NODES = {
     subKey: "s02_rain",
     scene: 2,
     next: () => "s02_gate",
-    lookahead: () => ["s02_gate", "s02_chains", "s02_beg", "s02_AC", "s02_lateCloak"],
+    lookahead: (ans) => ["s02_gate", escortDest("A", ans), escortDest("B", ans), "s02_AC", escortDest("T", ans)],
   },
   s02_gate: {
     file: "s02_gate.mp4",
@@ -486,8 +412,8 @@ export const NODES = {
     forceOneX: true,
     unseekable: true,
     immediateChoice: "S02-Q1",
-    loopCount: 2, // 4s x 2 = 8s
-    lookahead: () => ["s02_chains", "s02_beg", "s02_AC", "s02_lateCloak"],
+    loopCount: 2,
+    lookahead: (ans) => [escortDest("A", ans), escortDest("B", ans), "s02_AC", escortDest("T", ans)],
   },
   s02_AC: {
     file: "s02_AC.mp4",
@@ -496,59 +422,12 @@ export const NODES = {
     ending: "抗旨折骨",
     lookahead: () => [],
   },
-  s02_chains: {
-    file: "s02_chains.mp4",
-    subKey: "s02_chains",
-    scene: 2,
-    next: (ans) => ({ node: ans["S01-Q3"] === 0 ? "s02_hide" : "s02_west", start: 0 }),
-    lookahead: (ans) => [ans["S01-Q3"] === 0 ? "s02_hide" : "s02_west"],
-  },
-  s02_beg: {
-    file: "s02_beg.mp4",
-    subKey: "s02_beg",
-    scene: 2,
-    next: (ans) => ({ node: ans["S01-Q3"] === 0 ? "s02_hide" : "s02_west", start: 0 }),
-    lookahead: (ans) => [ans["S01-Q3"] === 0 ? "s02_hide" : "s02_west"],
-  },
-  s02_lateCloak: {
-    file: "s02_lateCloak.mp4",
-    subKey: null,
-    scene: 2,
-    next: (ans) => ({ node: ans["S01-Q3"] === 0 ? "s02_hide" : "s02_west", start: 58800 / 44100 }),
-    lookahead: (ans) => [ans["S01-Q3"] === 0 ? "s02_hide" : "s02_west"],
-  },
-  s02_west: {
-    file: "s02_west.mp4",
-    subKey: null,
-    scene: 2,
-    next: (ans) => {
-      const r = ans["S02-Q1"] === 1 ? "B" : ans["S02-Q1"] === 3 ? "T" : "A";
-      return `s02_cell${r}`;
-    },
-    lookahead: (ans) => {
-      const r = ans["S02-Q1"] === 1 ? "B" : ans["S02-Q1"] === 3 ? "T" : "A";
-      return [`s02_cell${r}`, "s02_court_chain"];
-    },
-  },
-  s02_hide: {
-    file: "s02_hide.mp4",
-    subKey: null,
-    scene: 2,
-    next: (ans) => {
-      const r = ans["S02-Q1"] === 1 ? "B" : ans["S02-Q1"] === 3 ? "T" : "A";
-      return `s02_cell${r}P`;
-    },
-    lookahead: (ans) => {
-      const r = ans["S02-Q1"] === 1 ? "B" : ans["S02-Q1"] === 3 ? "T" : "A";
-      return [`s02_cell${r}P`, "s02_court_chain"];
-    },
-  },
-  s02_cellA: { file: "s02_cellA.mp4", subKey: "s02_cellA", scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
-  s02_cellAP: { file: "s02_cellAP.mp4", subKey: "s02_cellAP", scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
-  s02_cellB: { file: "s02_cellB.mp4", subKey: "s02_cellB", scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
-  s02_cellBP: { file: "s02_cellBP.mp4", subKey: "s02_cellBP", scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
-  s02_cellT: { file: "s02_cellT.mp4", subKey: "s02_cellT", scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
-  s02_cellTP: { file: "s02_cellTP.mp4", subKey: "s02_cellTP", scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
+  s02_escort_A:  { file: "s02_escort_A.mp4",  subKey: "s02_escort_A",  scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
+  s02_escort_AP: { file: "s02_escort_AP.mp4", subKey: "s02_escort_AP", scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
+  s02_escort_B:  { file: "s02_escort_B.mp4",  subKey: "s02_escort_B",  scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
+  s02_escort_BP: { file: "s02_escort_BP.mp4", subKey: "s02_escort_BP", scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
+  s02_escort_T:  { file: "s02_escort_T.mp4",  subKey: "s02_escort_T",  scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
+  s02_escort_TP: { file: "s02_escort_TP.mp4", subKey: "s02_escort_TP", scene: 2, next: () => "s02_court_chain", lookahead: () => ["s02_court_chain"] },
 
   s02_court_chain: {
     file: "s02_court_chain.mp4",
@@ -575,16 +454,9 @@ export const NODES = {
     subKey: "s02_resist",
     scene: 2,
     qte: { type: "wall", lockOneXAt: 83.5, startAt: 86.0, endAt: 96.35, holdTarget: 2.6, decayDuration: 0.2 },
-    next: () => "s02_gripF", // Reaching EOF without completing wall hold -> gripF
-    qteWinNext: "s02_gripA",
-    lookahead: () => ["s02_gripA", "s02_gripF"],
-  },
-  s02_gripA: {
-    file: "s02_gripA.mp4",
-    subKey: "s02_gripA",
-    scene: 2,
-    next: () => "s02_visit",
-    lookahead: () => ["s02_visit", "s02_bread"],
+    next: () => "s02_gripF",
+    qteWinNext: "s02_visit_chain",
+    lookahead: () => ["s02_visit_chain", "s02_gripF"],
   },
   s02_gripF: {
     file: "s02_gripF.mp4",
@@ -593,19 +465,12 @@ export const NODES = {
     ending: "再没醒来",
     lookahead: () => [],
   },
-  s02_visit: {
-    file: "s02_visit.mp4",
-    subKey: "s02_visit",
-    scene: 2,
-    next: () => "s02_bread",
-    lookahead: () => ["s02_bread", "s02_breadWait"],
-  },
-  s02_bread: {
-    file: "s02_bread.mp4",
-    subKey: "s02_bread",
+  s02_visit_chain: {
+    file: "s02_visit_chain.mp4",
+    subKey: "s02_visit_chain",
     scene: 2,
     next: () => ({ node: "s02_breadWait", start: 0, firstEntry: true }),
-    lookahead: () => ["s02_breadWait", "s02_cakeE", "s02_cakeK"],
+    lookahead: () => ["s02_breadWait", "s02_cakeE_chain", "s02_cakeK_CN"],
   },
   s02_breadWait: {
     file: "s02_breadWait.mp4",
@@ -616,36 +481,21 @@ export const NODES = {
     forceOneX: true,
     immediateChoice: "S02-Q2b",
     firstEntryAudio: { file: "s02_bread_growl.m4a", delaySec: 0.48 },
-    lookahead: () => ["s02_cakeE", "s02_cakeK"],
+    lookahead: () => ["s02_cakeE_chain", "s02_cakeK_CN"],
   },
-  // 吃灰饼继续主线，踢开灰饼直接进入饿死结局
-  s02_cakeE: {
-    file: "s02_cakeE.mp4",
-    subKey: "s02_cakeE",
-    scene: 2,
-    next: () => "s02_cheek_debt_ink",
-    lookahead: () => ["s02_cheek_debt_ink"],
-  },
-  s02_cakeK: {
-    file: "s02_cakeK.mp4",
-    subKey: "s02_cakeK",
-    scene: 2,
-    next: () => "s02_CN",
-    lookahead: () => ["s02_CN"],
-  },
-  s02_CN: {
-    file: "s02_CN.mp4",
-    subKey: "s02_CN",
+  s02_cakeK_CN: {
+    file: "s02_cakeK_CN.mp4",
+    subKey: "s02_cakeK_CN",
     scene: 2,
     ending: "硬骨饿死鬼",
     lookahead: () => [],
   },
-  s02_cheek_debt_ink: {
-    file: "s02_cheek_debt_ink.mp4",
-    subKey: "s02_cheek_debt_ink",
+  s02_cakeE_chain: {
+    file: "s02_cakeE_chain.mp4",
+    subKey: "s02_cakeE_chain",
     scene: 2,
     next: () => "s02_pushA",
-    lookahead: () => ["s02_pushA", "s02_soupE", "s02_soupR"],
+    lookahead: () => ["s02_pushA", "s02_soupE_thought", "s02_soupR_thought"],
   },
   s02_pushA: {
     file: "s02_pushA.mp4",
@@ -654,28 +504,21 @@ export const NODES = {
     choiceAt: 7.5,
     choiceId: "S02-Q2c",
     loopFrom: 7.5,
-    lookahead: () => ["s02_soupE", "s02_soupR"],
+    lookahead: () => ["s02_soupE_thought", "s02_soupR_thought"],
   },
-  s02_soupE: {
-    file: "s02_soupE.mp4",
-    subKey: null,
-    scene: 2,
-    next: () => "s02_thought",
-    lookahead: () => ["s02_thought", "s02_pen"],
-  },
-  s02_soupR: {
-    file: "s02_soupR.mp4",
-    subKey: null,
-    scene: 2,
-    next: () => "s02_thought",
-    lookahead: () => ["s02_thought", "s02_pen"],
-  },
-  s02_thought: {
-    file: "s02_thought.mp4",
-    subKey: "s02_thought",
+  s02_soupE_thought: {
+    file: "s02_soupE_thought.mp4",
+    subKey: "s02_soupE_thought",
     scene: 2,
     next: () => "s02_pen",
-    lookahead: () => ["s02_pen", "s02_CA", "s02_CB", "s02_CC"],
+    lookahead: () => ["s02_pen", "s02_CA", "s02_CB", "s02_cc_release_chain"],
+  },
+  s02_soupR_thought: {
+    file: "s02_soupR_thought.mp4",
+    subKey: "s02_soupR_thought",
+    scene: 2,
+    next: () => "s02_pen",
+    lookahead: () => ["s02_pen", "s02_CA", "s02_CB", "s02_cc_release_chain"],
   },
   s02_pen: {
     file: "s02_pen.mp4",
@@ -686,7 +529,7 @@ export const NODES = {
     forceOneX: true,
     choiceAt: 1.5,
     choiceId: "S02-Q3",
-    lookahead: () => ["s02_CA", "s02_CB", "s02_CC"],
+    lookahead: () => ["s02_CA", "s02_CB", "s02_cc_release_chain"],
   },
   s02_CA: {
     file: "s02_CA.mp4",
@@ -709,17 +552,9 @@ export const NODES = {
     ending: "弄巧成拙",
     lookahead: () => [],
   },
-  // 拒供硬扛后进入宣敕开释流程
-  s02_CC: {
-    file: "s02_CC.mp4",
-    subKey: "s02_CC",
-    scene: 2,
-    next: () => "s02_release_chain",
-    lookahead: () => ["s02_release_chain"],
-  },
-  s02_release_chain: {
-    file: "s02_release_chain.mp4",
-    subKey: "s02_release_chain",
+  s02_cc_release_chain: {
+    file: "s02_cc_release_chain.mp4",
+    subKey: "s02_cc_release_chain",
     scene: 2,
     next: (ans) => (ans["S01-Q3"] === 0 ? "s02_seal_chain" : "voyage"),
     lookahead: (ans) => (ans["S01-Q3"] === 0 ? ["s02_seal_chain"] : ["voyage"]),
@@ -733,7 +568,7 @@ export const NODES = {
   },
   voyage: {
     file: "voyage_base.mp4",
-    subKey: null, // Dynamic by S01-Q1: voyage_1A (S01-Q1===2) vs voyage_1B (S01-Q1===0,1)
+    subKey: null,
     scene: 3,
     isVoyage: true,
     forceOneX: true,
@@ -780,53 +615,56 @@ export function getVoyagePlan(answers) {
   };
 }
 
-/**
- * Clean Prologue-only Storyline tabs (ZERO dev tags, ZERO Chapter 1/2 placeholders).
- */
 export const STORYLINE_TABS = [
   {
     id: "s01",
     label: "第一场 · 洛城春宴",
     cards: [
       {
+        id: "open",
         title: "洛阳开篇",
         note: "天授二年 · 太平底下",
-        jump: { node: "s01_hwar", start: 0, answers: {} },
+        jump: { node: "s01_act1_open", start: 0, answers: {} },
       },
       {
+        id: "jade",
         title: "放榜抢玉",
         note: "登科当日 · 护住妻玉",
-        jump: { node: "s01_J", start: 0, answers: {} },
+        jump: { node: "s01_act1_open", start: 31.4167, answers: {} },
       },
       {
+        id: "s01q1",
         title: QUESTIONS["S01-Q1"].title,
         note: "金榜题名 · 喜差上门",
-        jump: { node: "s01_WK", start: 0, answers: {} },
+        jump: { node: "s01_act1_open", start: 92.4167, answers: {} },
         options: [
-          { label: "掏十文请二位喝茶", jump: { node: "s01_TA", start: 0, answers: { "S01-Q1": 0 } } },
-          { label: "只剩饭钱，改天请酒", jump: { node: "s01_TB", start: 0, answers: { "S01-Q1": 1 } } },
-          { label: "拿题字逼掌柜垫钱", jump: { node: "s01_TC", start: 0, answers: { "S01-Q1": 2 } } },
+          { label: "掏十文请二位喝茶", jump: { node: "s01_TA_AT", start: 0, answers: { "S01-Q1": 0 } } },
+          { label: "只剩饭钱，改天请酒", jump: { node: "s01_TB_AT", start: 0, answers: { "S01-Q1": 1 } } },
+          { label: "拿题字逼掌柜垫钱", jump: { node: "s01_TC_CT", start: 0, answers: { "S01-Q1": 2 } } },
         ],
       },
       {
+        id: "latch",
         title: "落闩读家书",
         note: "换袍赴春宴",
-        jump: { node: "s01_JL", start: 0, answers: { "S01-Q1": 0 } },
+        jump: { node: "s01_act2_feast", start: 0, answers: { "S01-Q1": 0 } },
       },
       {
+        id: "s01q2",
         title: QUESTIONS["S01-Q2"].title,
         note: "洛城春宴 · 当众交锋",
-        jump: { node: "s01_G", start: 0, answers: { "S01-Q1": 0 } },
+        jump: { node: "s01_act2_feast", start: 95.0, answers: { "S01-Q1": 0 } },
         options: [
-          { label: "指着杏花，借花点破", jump: { node: "s01_AS", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0 } } },
+          { label: "指着杏花，借花点破", jump: { node: "s01_AS_D", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0 } } },
           { label: "抬出圣人，拿御赐压他", jump: { node: "s01_B2", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 1 } } },
           { label: "低头赔笑，敬酒认个栽", jump: { node: "s01_C2", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 2 } } },
         ],
       },
       {
+        id: "s01q3",
         title: QUESTIONS["S01-Q3"].title,
         note: "王家递帖 · 重金诱亲",
-        jump: { node: "s01_BF", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0 } },
+        jump: { node: "s01_R_BF", start: 25.5, answers: { "S01-Q1": 0, "S01-Q2": 0 } },
         options: [
           { label: "接下红帖，应了这亲事", jump: { node: "s01_SA", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 0 } } },
           { label: "我有妻女，这帖不能收", jump: { node: "s01_SB", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1 } } },
@@ -834,9 +672,10 @@ export const STORYLINE_TABS = [
         ],
       },
       {
+        id: "dusk",
         title: "暮宴失言 · 晨起赴端门",
         note: "旧事重提 · 骤雨将至",
-        jump: { node: "s01_DV", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1 } },
+        jump: { node: "s01_dusk_to_dawn", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1 } },
       },
     ],
   },
@@ -845,27 +684,31 @@ export const STORYLINE_TABS = [
     label: "第二场 · 端门骤雨与大牢",
     cards: [
       {
+        id: "rain",
         title: "卯正听旨",
         note: "端门骤雨 · 晴天霹雳",
         jump: { node: "s02_rain", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1 } },
       },
       {
+        id: "s02q1",
         title: QUESTIONS["S02-Q1"].title,
         note: "羽林卫锁拿 · 八息决断",
         jump: { node: "s02_gate", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1 } },
         options: [
-          { label: "老实戴链，跟他们走", jump: { node: "s02_chains", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0 } } },
-          { label: "扑过去求周兄作证！", jump: { node: "s02_beg", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 1 } } },
+          { label: "老实戴链，跟他们走", jump: { node: "s02_escort_A", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0 } } },
+          { label: "扑过去求周兄作证！", jump: { node: "s02_escort_B", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 1 } } },
           { label: "不服！跪雨里求见圣人", ending: "抗旨折骨", jump: { node: "s02_AC", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 2 } } },
-          { label: "愣在雨里（超时）", jump: { node: "s02_lateCloak", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 3 } } },
+          { label: "愣在雨里（超时）", jump: { node: "s02_escort_T", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 3 } } },
         ],
       },
       {
+        id: "court",
         title: "死牢初夜 · 公堂一审",
         note: "丽景门制狱",
         jump: { node: "s02_court_chain", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0 } },
       },
       {
+        id: "s02q2",
         title: QUESTIONS["S02-Q2"].title,
         note: "悬腕逼供",
         jump: { node: "s02_judge", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0 } },
@@ -876,46 +719,51 @@ export const STORYLINE_TABS = [
         ],
       },
       {
+        id: "wall",
         title: "死抠墙砖 · 守神不昏",
         note: "二十大板后硬撑不睡",
         jump: { node: "s02_resist", start: 83.5, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1 } },
         options: [
-          { label: "硬撑醒来", jump: { node: "s02_gripA", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1 } } },
+          { label: "硬撑醒来", jump: { node: "s02_visit_chain", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1 } } },
           { label: "昏睡过去", ending: "再没醒来", jump: { node: "s02_gripF", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 0 } } },
         ],
       },
       {
+        id: "s02q2b",
         title: QUESTIONS["S02-Q2b"].title,
         note: "第十日 · 崔景衡探监",
-        jump: { node: "s02_visit", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1 } },
+        jump: { node: "s02_visit_chain", start: 12.0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1 } },
         options: [
-          { label: "抓起灰饼，硬咽下去", jump: { node: "s02_cakeE", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0 } } },
-          { label: "饿死不吃，一脚踢出去", ending: "硬骨饿死鬼", jump: { node: "s02_cakeK", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 1 } } },
+          { label: "抓起灰饼，硬咽下去", jump: { node: "s02_cakeE_chain", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0 } } },
+          { label: "饿死不吃，一脚踢出去", ending: "硬骨饿死鬼", jump: { node: "s02_cakeK_CN", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 1 } } },
         ],
       },
       {
+        id: "s02q2c",
         title: QUESTIONS["S02-Q2c"].title,
         note: "第二十夜 · 暗室热面",
         jump: { node: "s02_pushA", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0 } },
         options: [
-          { label: "先扒两口，留命要紧", jump: { node: "s02_soupE", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0 } } },
-          { label: "推开热碗，绝不低头", jump: { node: "s02_soupR", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 1 } } },
+          { label: "先扒两口，留命要紧", jump: { node: "s02_soupE_thought", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0 } } },
+          { label: "推开热碗，绝不低头", jump: { node: "s02_soupR_thought", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 1 } } },
         ],
       },
       {
+        id: "s02q3",
         title: QUESTIONS["S02-Q3"].title,
         note: "保官诱供 · 守心还是卖友",
         jump: { node: "s02_pen", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0 } },
         options: [
           { label: "写吧，保官接妻女要紧", ending: "卖友换官", jump: { node: "s02_CA", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0, "S02-Q3": 0 } } },
           { label: "瞎编个假铺子先糊弄", ending: "弄巧成拙", jump: { node: "s02_CB", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0, "S02-Q3": 1 } } },
-          { label: "扫翻毛笔，宁死不卖友", jump: { node: "s02_CC", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0, "S02-Q3": 2 } } },
+          { label: "扫翻毛笔，宁死不卖友", jump: { node: "s02_cc_release_chain", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0, "S02-Q3": 2 } } },
         ],
       },
       {
+        id: "release",
         title: "宣敕开释 · 走出大牢",
         note: "春宴红帖伏笔兑现",
-        jump: { node: "s02_release_chain", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0, "S02-Q3": 2 } },
+        jump: { node: "s02_cc_release_chain", start: 35.9167, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0, "S02-Q3": 2 } },
         options: [
           { label: "春宴曾接红帖", ending: "红线封口", jump: { node: "s02_seal_chain", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 0, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0, "S02-Q3": 2 } } },
           { label: "未曾应亲 · 南归启程", jump: { node: "voyage", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0, "S02-Q2": 1, "S02-L1": 1, "S02-Q2b": 0, "S02-Q2c": 0, "S02-Q3": 2 } } },
@@ -928,6 +776,7 @@ export const STORYLINE_TABS = [
     label: "终曲 · 借光",
     cards: [
       {
+        id: "voyageCard",
         title: "《借光》南归终曲",
         note: "随本人序章选择动态回放回忆",
         jump: { node: "voyage", start: 0, useCurrentAnswers: true },
@@ -935,3 +784,46 @@ export const STORYLINE_TABS = [
     ],
   },
 ];
+
+/**
+ * Synchronize exact encoder-measured segment offsets from manifest.json into NODES, BE_SPECS & STORYLINE_TABS.
+ */
+export function applyManifestOffsets(manifest) {
+  const m = manifest && manifest.mergedOffsets;
+  if (!m) return;
+  const setCardStart = (tabId, cardId, sec) => {
+    const tab = STORYLINE_TABS.find((t) => t.id === tabId);
+    const card = tab && tab.cards.find((c) => c.id === cardId);
+    if (card && Number.isFinite(sec)) card.jump.start = sec;
+  };
+  if (m.s01_act1_open) {
+    const jOff = m.s01_act1_open.J ?? 31.4167;
+    const wkOff = m.s01_act1_open.WK ?? 92.4167;
+    NODES.s01_act1_open.qte.at = Number((jOff + 22.208).toFixed(3));
+    setCardStart("s01", "jade", jOff);
+    setCardStart("s01", "s01q1", wkOff);
+  }
+  if (m.s01_act2_feast) {
+    const gOff = m.s01_act2_feast.G ?? 95.0;
+    NODES.s01_act2_feast.cuiNameplate = {
+      start: Number((gOff + 36.125).toFixed(3)),
+      end: Number((gOff + 38.625).toFixed(3)),
+    };
+    NODES.s01_act2_feast.choiceAt = Number((gOff + 72.875).toFixed(3));
+    setCardStart("s01", "s01q2", gOff);
+  }
+  if (m.s01_R_BF) {
+    const bfOff = m.s01_R_BF.BF ?? 25.5;
+    NODES.s01_R_BF.choiceAt = Number((bfOff + 24.0).toFixed(3));
+    BE_SPECS["红线封口"].rewindTarget = { node: "s01_R_BF", start: Number((bfOff + 23.7).toFixed(3)) };
+    setCardStart("s01", "s01q3", bfOff);
+  }
+  if (m.s02_visit_chain) {
+    const vOff = m.s02_visit_chain.visit ?? 12.0;
+    setCardStart("s02", "s02q2b", vOff);
+  }
+  if (m.s02_cc_release_chain) {
+    const d00Off = m.s02_cc_release_chain.D00 ?? 35.9167;
+    setCardStart("s02", "release", d00Off);
+  }
+}

@@ -386,6 +386,7 @@ export class MediaEngine {
     this.audio = new WebAudioHelper();
 
     this.epoch = 0;
+    this.transitioning = false;
     this.muted = false;
     this.rate = 1.0;
     this.currentFile = "";
@@ -531,6 +532,7 @@ export class MediaEngine {
   async loadAndPlay(file, { start = 0, loop = false, muted = false, rate = 1.0, holdFrame = true, autoPlay = true } = {}) {
     this.epoch += 1;
     const myEpoch = this.epoch;
+    this.transitioning = true;
     this.hideOverlay();
     this.audio.stopVoyageAudio();
     clearTimeout(this._bufTimer);
@@ -546,12 +548,11 @@ export class MediaEngine {
     const url = mediaUrl(file);
     const useStandbyHit = this.standbyFile === file && Math.abs(this.standbyStart - start) < 0.05 && this.standby.readyState >= 2;
 
-    // Always load incoming into the standby slot, then swap atomically
+    // Always load incoming into standby slot (layout-visible at z-index 1 behind active slot at z-index 2!)
     const nextIdx = 1 - this.activeIdx;
     const nextVideo = this.slots[nextIdx];
 
     if (useStandbyHit) {
-      // Count Blob cache hit if cached in pool too
       if (this.preloader.has(url)) this.preloader.resolve(url);
       this.standbyFile = "";
       this.standbyReady = false;
@@ -575,31 +576,63 @@ export class MediaEngine {
     nextVideo.style.transform = "";
     nextVideo.style.transformOrigin = "center center";
 
-    // Atomic layer swap
-    prevVideo.pause();
-    nextVideo.classList.remove("is-hidden");
-    prevVideo.classList.add("is-hidden");
-    this.activeIdx = nextIdx;
-    this.currentFile = file;
-    this.rate = rate;
-
+    // Start decoding/playing incoming video UNDERNEATH prevVideo before revealing it!
     if (autoPlay) {
       try {
         await nextVideo.play();
       } catch (_) {
-        // Fallback for strict autoplay policies: try muted start if unmuted blocked
         if (!nextVideo.muted) {
           nextVideo.muted = true;
           try { await nextVideo.play(); } catch (_) {}
         }
       }
+      if (myEpoch !== this.epoch) return false;
+      // Wait for real decoded video frame via requestVideoFrameCallback (with fast 180ms fallback)
+      await this._waitForPaintedFrame(nextVideo, myEpoch);
+      if (myEpoch !== this.epoch) return false;
     }
 
-    if (myEpoch !== this.epoch) return false;
+    // Atomic zero-black-flash layer swap: promote nextVideo above prevVideo, then pause prevVideo!
+    nextVideo.classList.remove("is-standby", "is-hidden");
+    nextVideo.classList.add("is-active");
+    prevVideo.classList.remove("is-active");
+    prevVideo.classList.add("is-standby");
+    prevVideo.pause();
+    this.activeIdx = nextIdx;
+    this.currentFile = file;
+    this.rate = rate;
+    this.transitioning = false;
+
     requestAnimationFrame(() => {
       if (myEpoch === this.epoch) this.clearHold();
     });
     return true;
+  }
+
+  _waitForPaintedFrame(v, myEpoch) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        resolve();
+      };
+      const fallback = setTimeout(finish, 180);
+      if (typeof v.requestVideoFrameCallback === "function") {
+        try {
+          v.requestVideoFrameCallback(() => {
+            if (myEpoch !== this.epoch) return finish();
+            clearTimeout(fallback);
+            finish();
+          });
+          return;
+        } catch (_) {}
+      }
+      requestAnimationFrame(() => {
+        clearTimeout(fallback);
+        finish();
+      });
+    });
   }
 
   _waitForSeekReady(v, start, myEpoch) {
