@@ -1,5 +1,5 @@
 {
-  "version": "2.22.8",
+  "version": "2.22.8-hd",
   "chainOffsets": {
     "court": {
       "court": 0.0,
@@ -37,23 +37,23 @@
       "duration": 152.528
     },
     "home_loop.mp4": {
-      "bytes": 1073306,
+      "bytes": 2992288,
       "duration": 9.0
     },
     "s01_AS.mp4": {
-      "bytes": 4936828,
+      "bytes": 13158477,
       "duration": 60.708
     },
     "s01_AT.mp4": {
-      "bytes": 1894861,
+      "bytes": 6104388,
       "duration": 22.35
     },
     "s01_B2.mp4": {
-      "bytes": 3038379,
+      "bytes": 7894295,
       "duration": 34.875
     },
     "s01_BF.mp4": {
-      "bytes": 2416275,
+      "bytes": 6399008,
       "duration": 29.0
     },
     "s01_BF_wait.m4a": {
@@ -61,27 +61,27 @@
       "duration": 18.75
     },
     "s01_BF_wait.mp4": {
-      "bytes": 469069,
+      "bytes": 1056238,
       "duration": 4.167
     },
     "s01_C2.mp4": {
-      "bytes": 2560574,
+      "bytes": 6657485,
       "duration": 29.917
     },
     "s01_CT.mp4": {
-      "bytes": 1889942,
+      "bytes": 6118956,
       "duration": 22.35
     },
     "s01_D.mp4": {
-      "bytes": 2540254,
+      "bytes": 6645134,
       "duration": 29.333
     },
     "s01_DV.mp4": {
-      "bytes": 3269898,
+      "bytes": 8517466,
       "duration": 37.936
     },
     "s01_G.mp4": {
-      "bytes": 7242952,
+      "bytes": 24495581,
       "duration": 74.167
     },
     "s01_G_wait.m4a": {
@@ -89,15 +89,15 @@
       "duration": 17.5
     },
     "s01_G_wait.mp4": {
-      "bytes": 443887,
+      "bytes": 1070714,
       "duration": 4.333
     },
     "s01_J.mp4": {
-      "bytes": 6177495,
+      "bytes": 20316844,
       "duration": 61.0
     },
     "s01_JL.mp4": {
-      "bytes": 7769436,
+      "bytes": 26088242,
       "duration": 81.792
     },
     "s01_JL_hold.m4a": {
@@ -109,47 +109,47 @@
       "duration": 2.0
     },
     "s01_N.mp4": {
-      "bytes": 899875,
+      "bytes": 2890061,
       "duration": 10.417
     },
     "s01_P_P05.mp4": {
-      "bytes": 1419290,
+      "bytes": 4686233,
       "duration": 13.167
     },
     "s01_R.mp4": {
-      "bytes": 2137069,
+      "bytes": 5553335,
       "duration": 25.5
     },
     "s01_RM.mp4": {
-      "bytes": 1462562,
+      "bytes": 4850244,
       "duration": 17.792
     },
     "s01_SA.mp4": {
-      "bytes": 5699246,
+      "bytes": 14941945,
       "duration": 70.208
     },
     "s01_SB.mp4": {
-      "bytes": 5188816,
+      "bytes": 13516500,
       "duration": 63.75
     },
     "s01_SC.mp4": {
-      "bytes": 5893081,
+      "bytes": 15481958,
       "duration": 73.542
     },
     "s01_TA.mp4": {
-      "bytes": 1685202,
+      "bytes": 5395145,
       "duration": 19.417
     },
     "s01_TB.mp4": {
-      "bytes": 1935293,
+      "bytes": 6132280,
       "duration": 22.0
     },
     "s01_TC.mp4": {
-      "bytes": 3101388,
+      "bytes": 7793907,
       "duration": 36.0
     },
     "s01_WK.mp4": {
-      "bytes": 2896325,
+      "bytes": 7531829,
       "duration": 33.458
     },
     "s01_WK_wait.m4a": {
@@ -157,51 +157,51 @@
       "duration": 35.994
     },
     "s01_WK_wait.mp4": {
-      "bytes": 616363,
+      "bytes": 1450359,
       "duration": 5.0
     },
     "s01_Y.mp4": {
-      "bytes": 3906574,
+      "bytes": 10311889,
       "duration": 47.333
     },
     "s01_hwar.mp4": {
-      "bytes": 3145579,
+      "bytes": 10558365,
       "duration": 31.417
     },
     "s02_AC.mp4": {
-      "bytes": 2006184,
+      "bytes": 5323625,
       "duration": 25.667
     },
     "s02_CA.mp4": {
-      "bytes": 1925601,
-      "duration": 26.458
+      "bytes": 5105072,
+      "duration": 26.708
     },
     "s02_CB.mp4": {
-      "bytes": 3307137,
+      "bytes": 8871020,
       "duration": 46.333
     },
     "s02_CC.mp4": {
-      "bytes": 2573867,
+      "bytes": 6933961,
       "duration": 35.917
     },
     "s02_CN.mp4": {
-      "bytes": 802916,
+      "bytes": 2561432,
       "duration": 10.5
     },
     "s02_beg.mp4": {
-      "bytes": 2855945,
+      "bytes": 7446042,
       "duration": 33.783
     },
     "s02_boots.mp4": {
-      "bytes": 1273113,
+      "bytes": 3975081,
       "duration": 16.792
     },
     "s02_bread.mp4": {
-      "bytes": 1354940,
+      "bytes": 4391651,
       "duration": 18.875
     },
     "s02_breadWait.mp4": {
-      "bytes": 449066,
+      "bytes": 1459706,
       "duration": 6.0
     },
     "s02_bread_growl.m4a": {
@@ -209,175 +209,175 @@
       "duration": 1.35
     },
     "s02_cage.mp4": {
-      "bytes": 2644139,
+      "bytes": 6897310,
       "duration": 35.272
     },
     "s02_cakeE.mp4": {
-      "bytes": 1185103,
+      "bytes": 3813336,
       "duration": 16.167
     },
     "s02_cakeK.mp4": {
-      "bytes": 1229009,
+      "bytes": 3910997,
       "duration": 17.083
     },
     "s02_cellA.mp4": {
-      "bytes": 3072640,
+      "bytes": 8026960,
       "duration": 46.208
     },
     "s02_cellAP.mp4": {
-      "bytes": 3064722,
+      "bytes": 8023459,
       "duration": 46.458
     },
     "s02_cellB.mp4": {
-      "bytes": 3170956,
+      "bytes": 8335158,
       "duration": 48.042
     },
     "s02_cellBP.mp4": {
-      "bytes": 3058540,
+      "bytes": 8040506,
       "duration": 46.625
     },
     "s02_cellT.mp4": {
-      "bytes": 3116166,
+      "bytes": 8181181,
       "duration": 47.125
     },
     "s02_cellTP.mp4": {
-      "bytes": 3075568,
+      "bytes": 8079007,
       "duration": 47.125
     },
     "s02_chains.mp4": {
-      "bytes": 785707,
+      "bytes": 2503036,
       "duration": 8.8
     },
     "s02_cheek_debt_ink.mp4": {
-      "bytes": 8391012,
+      "bytes": 22009572,
       "duration": 121.958
     },
     "s02_court_chain.mp4": {
-      "bytes": 11415978,
-      "duration": 156.25
+      "bytes": 28913238,
+      "duration": 156.328
     },
     "s02_gate.mp4": {
-      "bytes": 351597,
+      "bytes": 1181346,
       "duration": 4.0
     },
     "s02_gripA.mp4": {
-      "bytes": 874724,
+      "bytes": 3163465,
       "duration": 12.0
     },
     "s02_gripF.mp4": {
-      "bytes": 1104199,
+      "bytes": 3653874,
       "duration": 13.5
     },
     "s02_hide.mp4": {
-      "bytes": 876481,
+      "bytes": 3146601,
       "duration": 11.333
     },
     "s02_judge.mp4": {
-      "bytes": 493792,
+      "bytes": 1563377,
       "duration": 6.875
     },
     "s02_lateCloak.mp4": {
-      "bytes": 905085,
+      "bytes": 2999132,
       "duration": 10.375
     },
     "s02_pen.mp4": {
-      "bytes": 297172,
+      "bytes": 933851,
       "duration": 4.0
     },
     "s02_pushA.mp4": {
-      "bytes": 767992,
+      "bytes": 2401821,
       "duration": 10.167
     },
     "s02_rain.mp4": {
-      "bytes": 11092216,
-      "duration": 115.875
+      "bytes": 38944545,
+      "duration": 115.832
     },
     "s02_release_chain.mp4": {
-      "bytes": 10995373,
+      "bytes": 29734027,
       "duration": 139.125
     },
     "s02_resist.mp4": {
-      "bytes": 6999653,
+      "bytes": 25653326,
       "duration": 96.292
     },
     "s02_seal_chain.mp4": {
-      "bytes": 5436778,
+      "bytes": 14648007,
       "duration": 72.375
     },
     "s02_sign.mp4": {
-      "bytes": 1920837,
+      "bytes": 5060667,
       "duration": 27.283
     },
     "s02_soupE.mp4": {
-      "bytes": 911320,
+      "bytes": 2866862,
       "duration": 11.766
     },
     "s02_soupR.mp4": {
-      "bytes": 610620,
+      "bytes": 1934300,
       "duration": 8.016
     },
     "s02_thought.mp4": {
-      "bytes": 799043,
+      "bytes": 2637993,
       "duration": 12.0
     },
     "s02_visit.mp4": {
-      "bytes": 2307963,
+      "bytes": 5996586,
       "duration": 32.0
     },
     "s02_west.mp4": {
-      "bytes": 539057,
+      "bytes": 1882946,
       "duration": 6.458
     },
     "voyage_base.mp4": {
-      "bytes": 21292120,
+      "bytes": 48550757,
       "duration": 197.37
     },
     "voyage_ov_gate_1.mp4": {
-      "bytes": 556691,
+      "bytes": 1200375,
       "duration": 3.0
     },
     "voyage_ov_gate_3.mp4": {
-      "bytes": 522009,
+      "bytes": 1125636,
       "duration": 3.0
     },
     "voyage_ov_q1_2.mp4": {
-      "bytes": 2020764,
+      "bytes": 4384024,
       "duration": 12.958
     },
     "voyage_ov_q2_1.mp4": {
-      "bytes": 182137,
+      "bytes": 402389,
       "duration": 0.75
     },
     "voyage_ov_q2_2.mp4": {
-      "bytes": 166064,
+      "bytes": 415199,
       "duration": 0.75
     },
     "voyage_ov_q3_2.mp4": {
-      "bytes": 173138,
+      "bytes": 386809,
       "duration": 0.75
     },
     "voyage_ov_soup_1.mp4": {
-      "bytes": 416131,
+      "bytes": 926993,
       "duration": 2.5
     },
     "voyage_snd_gate_0.m4a": {
-      "bytes": 9571,
+      "bytes": 12504,
       "duration": 0.7
     },
     "voyage_snd_gate_1.m4a": {
-      "bytes": 8856,
+      "bytes": 11982,
       "duration": 0.67
     },
     "voyage_snd_gate_3.m4a": {
-      "bytes": 7571,
+      "bytes": 10181,
       "duration": 0.54
     },
     "voyage_snd_q1_01.m4a": {
-      "bytes": 161831,
+      "bytes": 213152,
       "duration": 12.96
     },
     "voyage_snd_q1_2.m4a": {
-      "bytes": 162723,
+      "bytes": 214408,
       "duration": 13.06
     }
   }

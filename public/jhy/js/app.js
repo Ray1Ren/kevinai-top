@@ -416,7 +416,9 @@ class PrologueApp {
       }
     }
 
-    // Prefetch lookahead branches into Blob memory pool (1-2 steps ahead!)
+    // Prioritize deterministic next main clip first, then branch options
+    const detNext = this.getDeterministicNext(node);
+    const detUrl = detNext && NODES[detNext.node] ? mediaUrl(NODES[detNext.node].file) : null;
     const lookTargets = (node.lookahead ? node.lookahead(this.answers) : []).map((id) =>
       id.endsWith(".mp4") || id.endsWith(".m4a") ? mediaUrl(id) : NODES[id] ? mediaUrl(NODES[id].file) : null
     ).filter(Boolean);
@@ -424,11 +426,18 @@ class PrologueApp {
       lookTargets.unshift(mediaUrl(node.waitLoop.file));
       this.media.audio.loadBuffer(mediaUrl(node.waitLoop.audio));
     }
+    if (detUrl) {
+      const rest = lookTargets.filter((u) => u !== detUrl);
+      this.media.preloader.setPinned([mediaUrl(node.file), detUrl, ...rest.slice(0, 3)]);
+      this.media.preloader.prefetch([detUrl], true);
+      this.media.preloader.prefetch(rest, false);
+    } else {
+      this.media.preloader.setPinned([mediaUrl(node.file), ...lookTargets.slice(0, 4)]);
+      this.media.preloader.prefetch(lookTargets, false);
+    }
     if (node.qte?.holdAudio) {
       this.media.audio.loadBuffer(mediaUrl(node.qte.holdAudio));
     }
-    this.media.preloader.setPinned([mediaUrl(node.file), ...lookTargets.slice(0, 4)]);
-    this.media.preloader.prefetch(lookTargets);
 
     const rate = node.forceOneX || (nodeId === "s02_resist" && start >= 83.5) ? 1.0 : this.selectedRate;
     const ok = await this.media.loadAndPlay(node.file, {
@@ -442,7 +451,6 @@ class PrologueApp {
     if (!ok) return;
 
     // Warm deterministic next clip into standby slot B
-    const detNext = this.getDeterministicNext(node);
     if (detNext && NODES[detNext.node]) {
       this.media.warmStandby(NODES[detNext.node].file, detNext.start || 0);
     }

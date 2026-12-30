@@ -17,8 +17,15 @@ export function mediaUrl(file) {
   return assetUrl(`media/${file}`);
 }
 
+function defaultBlobBudgetBytes() {
+  const isMobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+    Math.min(window.innerWidth || 1280, window.innerHeight || 720) <= 640;
+  return isMobile ? 160 * 1024 * 1024 : 320 * 1024 * 1024;
+}
+
 export class BlobPreloader {
-  constructor(maxBytes = 120 * 1024 * 1024, maxConcurrent = 3) {
+  constructor(maxBytes = defaultBlobBudgetBytes(), maxConcurrent = 3) {
     this.maxBytes = maxBytes;
     this.maxConcurrent = maxConcurrent;
     this.entries = new Map(); // url -> { blobUrl, bytes, lastUsed }
@@ -33,6 +40,10 @@ export class BlobPreloader {
 
   setPinned(urls) {
     this.pinned = new Set(urls.filter(Boolean));
+    // Reclaim stale unpinned Blobs promptly if pool exceeds 85% of budget
+    if (this.totalBytes > this.maxBytes * 0.85) {
+      this._evictIfNeeded(Math.ceil(this.maxBytes * 0.15));
+    }
   }
 
   has(url) {
@@ -371,7 +382,7 @@ export class MediaEngine {
     this.overlay = videoOverlay;
     this.holdCanvas = holdCanvas;
     this.bufferEl = bufferEl;
-    this.preloader = new BlobPreloader(120 * 1024 * 1024, 3);
+    this.preloader = new BlobPreloader(defaultBlobBudgetBytes(), 3);
     this.audio = new WebAudioHelper();
 
     this.epoch = 0;
