@@ -136,7 +136,16 @@ export class UIController {
       this.els.subtitleLayer.classList.add("is-hidden");
       this.els.subtitleText.textContent = "";
     } else {
-      this.els.subtitleText.textContent = clean;
+      // 有停顿的心声仍共用一条时码。窄屏让短尾句随逗号换行，避免只剩句末一字。
+      const boundary = clean.lastIndexOf("，") + 1;
+      if (clean.startsWith("（") && clean.includes("……") && boundary && clean.length - boundary <= 9) {
+        const tail = document.createElement("span");
+        tail.style.whiteSpace = "nowrap";
+        tail.textContent = clean.slice(boundary);
+        this.els.subtitleText.replaceChildren(clean.slice(0, boundary), tail);
+      } else {
+        this.els.subtitleText.textContent = clean;
+      }
       this.els.subtitleLayer.classList.remove("is-hidden");
     }
   }
