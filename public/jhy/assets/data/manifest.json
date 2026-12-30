@@ -1,5 +1,5 @@
 {
-  "version": "2.22.17-24fps-8bit",
+  "version": "2.22.18-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -146,7 +146,7 @@
       "duration": 9.0
     },
     "s01_AS_D.mp4": {
-      "bytes": 21854191,
+      "bytes": 23001788,
       "duration": 89.958
     },
     "s01_B2.mp4": {
@@ -182,19 +182,19 @@
       "duration": 2.0
     },
     "s01_R_BF.mp4": {
-      "bytes": 13047169,
+      "bytes": 14403722,
       "duration": 54.5
     },
     "s01_SA.mp4": {
-      "bytes": 18496149,
+      "bytes": 20477027,
       "duration": 70.208
     },
     "s01_SB.mp4": {
-      "bytes": 16742725,
+      "bytes": 17900735,
       "duration": 63.75
     },
     "s01_SC.mp4": {
-      "bytes": 19304658,
+      "bytes": 19709410,
       "duration": 73.542
     },
     "s01_TA_AT.mp4": {
@@ -346,7 +346,7 @@
       "duration": 62.856
     },
     "voyage_base.mp4": {
-      "bytes": 52907748,
+      "bytes": 53734087,
       "duration": 178.958
     },
     "voyage_ov_gate_1.mp4": {
