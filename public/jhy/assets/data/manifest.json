@@ -1,5 +1,5 @@
 {
-  "version": "2.22.27-24fps-8bit",
+  "version": "2.22.28-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -346,7 +346,7 @@
       "duration": 62.856
     },
     "voyage_base.mp4": {
-      "bytes": 64263407,
+      "bytes": 64263857,
       "duration": 178.958
     },
     "voyage_ov_gate_1.mp4": {
