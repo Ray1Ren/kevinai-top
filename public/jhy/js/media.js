@@ -10,7 +10,9 @@ export function assetUrl(relPath) {
   const base = (window.JHY_CONFIG && window.JHY_CONFIG.mediaBase) || "";
   const cleanBase = base ? (base.endsWith("/") ? base : `${base}/`) : "./";
   const cleanRel = relPath.startsWith("/") ? relPath.slice(1) : relPath;
-  return `${cleanBase}assets/${cleanRel}`;
+  const ver = window.JHY_CONFIG && window.JHY_CONFIG.appVersion;
+  const qs = ver ? `?v=${encodeURIComponent(ver)}` : "";
+  return `${cleanBase}assets/${cleanRel}${qs}`;
 }
 
 export function mediaUrl(file) {
@@ -144,7 +146,7 @@ export class BlobPreloader {
   stats() {
     return {
       cachedCount: this.entries.size,
-      cachedFiles: Array.from(this.entries.keys()).map((u) => u.split("/").pop()),
+      cachedFiles: Array.from(this.entries.keys()).map((u) => u.split("?")[0].split("/").pop()),
       inflightCount: this.inflight.size,
       totalMB: Number((this.totalBytes / 1024 / 1024).toFixed(2)),
       hits: this.hits,

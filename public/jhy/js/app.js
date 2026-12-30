@@ -9,9 +9,9 @@ import {
   computePrologueSettlement,
   getVoyagePlan,
   applyManifestOffsets,
-} from "./story.js";
-import { MediaEngine, assetUrl, mediaUrl } from "./media.js";
-import { UIController } from "./ui.js";
+} from "./story.js?v=20261230e";
+import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=20261230e";
+import { UIController } from "./ui.js?v=20261230e";
 
 const SAVE_KEY = "jhy_prologue_v2_save";
 
