@@ -2,5 +2,5 @@
 // 若后续将 assets/ 迁移至 CDN / R2 / OSS，只需将 mediaBase 改为对应 URL 前缀（以 / 结尾）即可。
 window.JHY_CONFIG = {
   mediaBase: "",
-  appVersion: "2.22.13-24fps-8bit",
+  appVersion: "2.22.14-24fps-8bit",
 };
