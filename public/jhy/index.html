@@ -4,11 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="jhy-ui" content="ui145b" />
   <meta name="theme-color" content="#040b0e" />
   <title>镜花缘 · 序章</title>
   <link rel="icon" type="image/png" href="./assets/ui/favicon.png" />
   <link rel="stylesheet" href="./css/brush.css?v=ui145a" />
   <link rel="stylesheet" href="./css/app.css?v=ui145a" />
+  <!-- 暖好候答与故事线美术，避免首次进入后才请求透明图。 -->
+  <script>
+    (() => {
+      const warm = (name, priority) => {
+        const image = new Image();
+        image.fetchPriority = priority;
+        image.decoding = "async";
+        image.src = "./assets/ui/" + name;
+      };
+      for (const name of [
+        "choice_btn_normal.webp?v=ui145a", "choice_btn_hover.webp?v=ui145a", "timer_light.webp",
+        "tab_pill_normal.webp", "tab_pill_active.webp", "home_btn_enter_hover.webp"
+      ]) warm(name, "auto");
+      for (const name of [
+        "route_silk.webp", "story_frame_gold.webp", "node_plaque_gold.webp", "route_play.webp",
+        "story_opt_normal.webp", "story_opt_active.webp", "story_opt_dead.webp", "story_frame_dead.webp",
+        "node_plaque_dead.webp", "ending_btn_bronze.webp", "route_stills.webp"
+      ]) warm(name, "low");
+    })();
+  </script>
   <script src="./config.js?v=20261230h"></script>
 </head>
 <body>
