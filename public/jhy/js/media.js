@@ -3,7 +3,7 @@
  * 1. Branch-Lookahead Blob Preloader with safe 120 MB LRU eviction (0ms branch click startup).
  * 2. Double-Buffered A/B <video> transport with monotonic transitionEpoch guard & hold-canvas bridge.
  * 3. Sample-accurate Web Audio sync engine for Voyage conditional audio slots, wait loops, and QTE hold beds.
- * 4. Frame-synced Voyage conditional video overlay slot (6 dynamic memory slots without interrupting OST!).
+ * 4. Voyage video memories use one visible layer and a spare for adjacent clips.
  */
 
 export function assetUrl(relPath) {
@@ -397,9 +397,8 @@ export class WebAudioHelper {
         try {
           src.start(0, offset, rem);
           this.voyageActive.set(key, { source: src, gain, startedAtMedia: mediaTime, startedAtCtx: ctx.currentTime });
-          src.onended = () => {
-            if (this.voyageActive.get(key)?.source === src) this.voyageActive.delete(key);
-          };
+          // Retain the cue until its media window closes. An earlier audio
+          // clock finish must not restart the last syllable on the next tick.
         } catch (_) {}
       } else if (!inRange && active) {
         try { active.source.stop(); } catch (_) {}
@@ -428,6 +427,11 @@ export class MediaEngine {
     this.slots = [videoA, videoB];
     this.activeIdx = 0;
     this.overlay = videoOverlay;
+    this.spareOverlay = videoOverlay.cloneNode(false);
+    this.spareOverlay.removeAttribute("id");
+    this.spareOverlay.muted = true;
+    // Attach the spare only on paths with consecutive memories.
+    this.spareFile = "";
     this.holdCanvas = holdCanvas;
     this.bufferEl = bufferEl;
     this.preloader = new BlobPreloader(defaultBlobBudgetBytes(), 3);
@@ -581,7 +585,7 @@ export class MediaEngine {
     this.epoch += 1;
     const myEpoch = this.epoch;
     this.transitioning = true;
-    this.hideOverlay();
+    this.hideOverlay(true);
     this.audio.stopVoyageAudio();
     clearTimeout(this._bufTimer);
     this.bufferEl.classList.add("is-hidden");
@@ -743,66 +747,73 @@ export class MediaEngine {
     } catch (_) {}
   }
 
-  /**
-   * Synchronize Voyage conditional muted video overlay to voyage_base.currentTime with zero music break.
-   */
+  // Keep the two film players and the master soundtrack untouched. Only
+  // the adjacent memory needs a second decoder, ready before the cut.
+  mountMemory(video, file) {
+    const { src } = this.preloader.resolve(mediaUrl(file));
+    video.muted = true;
+    video.src = src;
+    video.load();
+  }
+
   syncVoyageOverlay(plan, t, playing) {
-    if (!plan) {
+    const slots = plan?.videoOverlays || [];
+    const i = slots.findIndex(s => t >= s.start - 2.5 && t < s.end);
+    if (i < 0) return this.hideOverlay();
+    const slot = slots[i];
+    if (this.overlayFile !== slot.file) {
       this.hideOverlay();
+      if (this.spareFile === slot.file) {
+        [this.overlay, this.spareOverlay] = [this.spareOverlay, this.overlay];
+        this.spareFile = this.overlayFile;
+      } else {
+        this.mountMemory(this.overlay, slot.file);
+      }
+      this.overlayFile = slot.file;
+    }
+
+    const next = slots[i + 1];
+    if (next && next.start === slot.end && next.start - t <= 2.5) {
+      if (this.spareFile !== next.file) {
+        if (!this.spareOverlay.isConnected) this.overlay.after(this.spareOverlay);
+        this.mountMemory(this.spareOverlay, next.file);
+        this.spareFile = next.file;
+      } else if (this.spareOverlay.readyState && this.spareOverlay.currentTime > 0.01 && !this.spareOverlay.seeking) {
+        this.spareOverlay.currentTime = 0;
+      }
+    }
+
+    const v = this.overlay;
+    if (t < slot.start) {
+      this.hideOverlay();
+      if (v.readyState && !v.seeking && v.currentTime > 0.01) v.currentTime = 0;
       return;
     }
-    const activeSlot = plan.videoOverlays.find((s) => t >= s.start - 0.04 && t < s.end - 0.02);
-    // Pre-mount upcoming overlay 2.5s early so display is instant at slot.start
-    const upcoming = !activeSlot
-      ? plan.videoOverlays.find((s) => t >= s.start - 2.5 && t < s.start)
-      : null;
-
-    const targetSlot = activeSlot || upcoming;
-    if (!targetSlot) {
-      this.hideOverlay();
+    if (v.seeking || !v.readyState) return;
+    const target = t - slot.start;
+    if (Math.abs(v.currentTime - target) > (playing ? 0.1 : 1 / 24)) {
+      v.currentTime = target;
       return;
     }
-
-    if (this.overlayFile !== targetSlot.file) {
-      this.overlayFile = targetSlot.file;
-      const url = mediaUrl(targetSlot.file);
-      const { src } = this.preloader.has(url) ? { src: this.preloader.entries.get(url).blobUrl } : { src: url };
-      this.overlay.muted = true;
-      this.overlay.src = src;
-      this.overlay.load();
-    }
-
-    if (activeSlot) {
-      const localTarget = Math.max(0, t - activeSlot.start);
-      if (this.overlay.readyState >= 2) {
-        if (Math.abs(this.overlay.currentTime - localTarget) > 0.14) {
-          try { this.overlay.currentTime = localTarget; } catch (_) {}
-        }
-        if (playing && this.overlay.paused) {
-          this.overlay.play().catch(() => {});
-        } else if (!playing && !this.overlay.paused) {
-          this.overlay.pause();
-        }
-        if (!this.overlayActive) {
-          this.overlayActive = true;
-          this.overlay.classList.remove("is-hidden");
-        }
-      }
-    } else {
-      if (this.overlayActive) {
-        this.overlayActive = false;
-        this.overlay.classList.add("is-hidden");
-      }
-      if (!this.overlay.paused) this.overlay.pause();
-      if (this.overlay.readyState >= 1 && this.overlay.currentTime > 0.05) {
-        try { this.overlay.currentTime = 0; } catch (_) {}
-      }
+    if (v.readyState < 2) return;
+    // A play() on a finished video restarts it. Hold its last frame until
+    // the master crosses the cut, even when the two clocks differ slightly.
+    if (playing && v.paused && !v.ended) v.play().catch(() => {});
+    if (!playing && !v.paused) v.pause();
+    if (!this.overlayActive) {
+      this.overlayActive = true;
+      v.classList.remove("is-hidden");
     }
   }
 
-  hideOverlay() {
+  hideOverlay(release = false) {
+    if (!this.overlay.paused) this.overlay.pause();
+    if (this.overlayActive) this.overlay.classList.add("is-hidden");
     this.overlayActive = false;
-    this.overlay.pause();
-    this.overlay.classList.add("is-hidden");
+    if (release && this.spareFile) {
+      this.spareOverlay.removeAttribute("src");
+      this.spareOverlay.load();
+      this.spareFile = "";
+    }
   }
 }

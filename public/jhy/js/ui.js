@@ -2,8 +2,8 @@
  * 《镜花缘 · 序章》界面控制器
  */
 
-import { STORYLINE_TABS } from "./story.js?v=20261230f";
-import { assetUrl } from "./media.js?v=ui145a";
+import { STORYLINE_TABS } from "./story.js?v=voyage15";
+import { assetUrl } from "./media.js?v=voyage15";
 
 function fmtTime(sec) {
   const s = Math.max(0, Math.floor(sec || 0));

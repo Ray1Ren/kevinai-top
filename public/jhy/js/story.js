@@ -9,7 +9,7 @@ function escortDest(route, answers) {
 export const QUESTIONS = {
   "S01-Q1": {
     id: "S01-Q1",
-    title: "喜差捧袍等着，只剩二十文怎么办？",
+    title: "喜差等喜钱，只剩二十文饭钱怎么办？",
     limit: 0,
     timeout: -1,
     options: [

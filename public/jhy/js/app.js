@@ -9,9 +9,9 @@ import {
   computePrologueSettlement,
   getVoyagePlan,
   applyManifestOffsets,
-} from "./story.js?v=20261230f";
-import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=ui145a";
-import { UIController } from "./ui.js?v=ui145a";
+} from "./story.js?v=voyage15";
+import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=voyage15";
+import { UIController } from "./ui.js?v=voyage15";
 
 const SOUND_KEY = "jhy_prologue_sound";
 const SAVE_KEY = "jhy_prologue_v2_save";
@@ -331,7 +331,7 @@ class PrologueApp {
     this.media.epoch += 1;
     this.media.transitioning = false;
     this.media.pause();
-    this.media.hideOverlay();
+    this.media.hideOverlay(true);
     this.media.audio.stopLoop();
     this.media.audio.stopOneShot();
     this.media.audio.stopVoyageAudio();
@@ -836,7 +836,7 @@ class PrologueApp {
     this.screen = "ending";
     this.voyagePlan = null;
     this.media.pause();
-    this.media.hideOverlay();
+    this.media.hideOverlay(true);
     this.media.audio.stopVoyageAudio();
     const settlement = computePrologueSettlement(this.answers);
     this.ui.showPrologueEnding(settlement, {
@@ -906,8 +906,10 @@ class PrologueApp {
     if (node.isVoyage) {
       const lyr = evalLyric(this.lyrics, t);
       this.ui.setLyric(lyr);
-      this.media.syncVoyageOverlay(this.voyagePlan, t, !this.paused && !this.media.paused);
-      this.media.audio.syncVoyageAudio(this.voyagePlan.audioOverlays, t, !this.paused && !this.media.paused);
+      const advancing = !this.paused && !this.media.paused && !this.ui.isScrubbing &&
+        !this.media.video.seeking && this.media.video.readyState >= 3;
+      this.media.syncVoyageOverlay(this.voyagePlan, t, advancing);
+      this.media.audio.syncVoyageAudio(this.voyagePlan.audioOverlays, t, advancing);
     } else {
       this.ui.setLyric(null);
     }
