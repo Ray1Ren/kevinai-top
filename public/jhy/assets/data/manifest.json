@@ -1,5 +1,5 @@
 {
-  "version": "2.22.10-24fps-8bit",
+  "version": "2.22.11-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -198,7 +198,7 @@
       "duration": 73.542
     },
     "s01_TA_AT.mp4": {
-      "bytes": 10606600,
+      "bytes": 10604494,
       "duration": 41.75
     },
     "s01_TB_AT.mp4": {
@@ -218,7 +218,7 @@
       "duration": 5.0
     },
     "s01_act1_open.mp4": {
-      "bytes": 40705467,
+      "bytes": 40735764,
       "duration": 125.833
     },
     "s01_act2_feast.mp4": {
@@ -254,11 +254,11 @@
       "duration": 1.35
     },
     "s02_cage.mp4": {
-      "bytes": 6897310,
+      "bytes": 7034778,
       "duration": 35.272
     },
     "s02_cakeE_chain.mp4": {
-      "bytes": 26844851,
+      "bytes": 27385560,
       "duration": 138.042
     },
     "s02_cakeK_CN.mp4": {
@@ -270,15 +270,15 @@
       "duration": 175.032
     },
     "s02_court_chain.mp4": {
-      "bytes": 36023483,
+      "bytes": 36635782,
       "duration": 156.247
     },
     "s02_escort_A.mp4": {
-      "bytes": 10574502,
+      "bytes": 10805076,
       "duration": 57.75
     },
     "s02_escort_AP.mp4": {
-      "bytes": 11265136,
+      "bytes": 11514951,
       "duration": 62.02
     },
     "s02_escort_B.mp4": {
@@ -314,7 +314,7 @@
       "duration": 4.0
     },
     "s02_pushA.mp4": {
-      "bytes": 2405028,
+      "bytes": 2456388,
       "duration": 10.167
     },
     "s02_rain.mp4": {
@@ -334,11 +334,11 @@
       "duration": 27.208
     },
     "s02_soupE_thought.mp4": {
-      "bytes": 5095639,
+      "bytes": 5091347,
       "duration": 23.75
     },
     "s02_soupR_thought.mp4": {
-      "bytes": 4275852,
+      "bytes": 4282578,
       "duration": 20.0
     },
     "s02_visit_chain.mp4": {
