@@ -1,5 +1,5 @@
 {
-  "version": "2.22.21-24fps-8bit",
+  "version": "2.22.22-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -202,7 +202,7 @@
       "duration": 41.75
     },
     "s01_TB_AT.mp4": {
-      "bytes": 12198988,
+      "bytes": 12213558,
       "duration": 44.333
     },
     "s01_TC_CT.mp4": {
@@ -222,11 +222,11 @@
       "duration": 125.833
     },
     "s01_act2_feast.mp4": {
-      "bytes": 50763012,
+      "bytes": 50881929,
       "duration": 169.042
     },
     "s01_dusk_to_dawn.mp4": {
-      "bytes": 34863103,
+      "bytes": 36822613,
       "duration": 113.333
     },
     "s02_AC.mp4": {
@@ -270,7 +270,7 @@
       "duration": 175.032
     },
     "s02_court_chain.mp4": {
-      "bytes": 36635782,
+      "bytes": 37750315,
       "duration": 156.247
     },
     "s02_escort_A.mp4": {

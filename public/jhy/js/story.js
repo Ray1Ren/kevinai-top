@@ -9,11 +9,11 @@ function escortDest(route, answers) {
 export const QUESTIONS = {
   "S01-Q1": {
     id: "S01-Q1",
-    title: "喜差等喜钱，只剩二十文饭钱怎么办？",
+    title: "喜差等喜钱，只剩十文饭钱怎么办？",
     limit: 0,
     timeout: -1,
     options: [
-      { key: "1A", label: "掏十文请二位喝茶", flag: "TEN_COINS", next: () => "s01_TA_AT" },
+      { key: "1A", label: "十文全掏请喝茶", flag: "TEN_COINS", next: () => "s01_TA_AT" },
       { key: "1B", label: "只剩饭钱，改天请酒", flag: "HONEST_POOR", next: () => "s01_TB_AT" },
       { key: "1C", label: "拿题字逼掌柜垫钱", flag: "INNKEEPER_PAY", next: () => "s01_TC_CT" },
     ],
@@ -244,15 +244,15 @@ const SETTLEMENT_ARCHETYPES = [
     subtitle: "十一年寒窗一场梦，唯留赤心归岭南",
     colophon: "掌心冷雨未干，好在腰间玉牌还在，南归河源。",
     views: [
-      { speaker: "报喜小吏", quote: "衣袋里统共二十文钱，说话却大大方方，看着就像个正经清官坯子。" },
+      { speaker: "报喜小吏", quote: "衣袋里统共十文钱，说话却大大方方，看着就像个正经清官坯子。" },
       { speaker: "丽景门推官", quote: "拿妻女逼他也不画押，拿官位诱他也不卖友。可惜生错了时候。" },
     ],
   },
 ];
 
 const TRACE_LINES = {
-  TEN_COINS: "喜差上门时，掏出一半饭钱体面请茶。",
-  HONEST_POOR: "兜里只剩二十文，大大方方约喜差领俸再请酒。",
+  TEN_COINS: "喜差上门时，只剩十文饭钱也全掏出来请茶。",
+  HONEST_POOR: "兜里只剩十文饭钱，大大方方约喜差领俸再请酒。",
   INNKEEPER_PAY: "拿探花匾额反将一军，逼势利掌柜当街掏出一贯喜钱。",
   DAYA: "春宴上指着早春杏花借花点破，当众呛得世家同科哑口无言。",
   DAYB_BLUFF: "春宴上搬出圣人压人反被扣帽，险些下不来台，错把崔景衡解围当了真恩情。",
@@ -641,7 +641,7 @@ export const STORYLINE_TABS = [
         note: "金榜题名 · 喜差上门",
         jump: { node: "s01_act1_open", start: 92.4167, answers: {} },
         options: [
-          { label: "掏十文请二位喝茶", jump: { node: "s01_TA_AT", start: 0, answers: { "S01-Q1": 0 } } },
+          { label: "十文全掏请喝茶", jump: { node: "s01_TA_AT", start: 0, answers: { "S01-Q1": 0 } } },
           { label: "只剩饭钱，改天请酒", jump: { node: "s01_TB_AT", start: 0, answers: { "S01-Q1": 1 } } },
           { label: "拿题字逼掌柜垫钱", jump: { node: "s01_TC_CT", start: 0, answers: { "S01-Q1": 2 } } },
         ],

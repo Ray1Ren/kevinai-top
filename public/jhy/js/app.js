@@ -9,9 +9,9 @@ import {
   computePrologueSettlement,
   getVoyagePlan,
   applyManifestOffsets,
-} from "./story.js?v=pen16";
+} from "./story.js?v=coin22";
 import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=memory22";
-import { UIController } from "./ui.js?v=memory22";
+import { UIController } from "./ui.js?v=coin22";
 
 const SOUND_KEY = "jhy_prologue_sound";
 const SAVE_KEY = "jhy_prologue_v2_save";
