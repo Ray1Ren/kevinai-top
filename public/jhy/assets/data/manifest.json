@@ -1,5 +1,5 @@
 {
-  "version": "2.22.14-24fps-8bit",
+  "version": "2.22.15-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -198,7 +198,7 @@
       "duration": 73.542
     },
     "s01_TA_AT.mp4": {
-      "bytes": 11432708,
+      "bytes": 14549856,
       "duration": 41.75
     },
     "s01_TB_AT.mp4": {
@@ -346,7 +346,7 @@
       "duration": 62.856
     },
     "voyage_base.mp4": {
-      "bytes": 47091001,
+      "bytes": 50357382,
       "duration": 178.958
     },
     "voyage_ov_gate_1.mp4": {
