@@ -4,56 +4,85 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>镜花缘 · 洛城春宴</title>
+  <meta name="theme-color" content="#040b0e" />
+  <title>镜花缘 · 序章</title>
   <link rel="icon" type="image/png" href="./assets/ui/favicon.png" />
-  <link rel="stylesheet" href="./css/app.css?v=20261221c" />
-  <script src="./config.js"></script>
+  <link rel="stylesheet" href="./css/app.css?v=20261230b" />
+  <script src="./config.js?v=20261230b"></script>
 </head>
 <body>
   <div id="viewport" class="viewport">
-    <div id="stage" class="stage" tabindex="0" aria-label="镜花缘 · 洛城春宴">
-      <!-- Video layers inside exact 16:9 film box -->
+    <div id="stage" class="stage" tabindex="0" aria-label="镜花缘 · 序章">
       <div id="film-box" class="film-box">
-        <video id="video-main-a" class="film-video" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
-        <video id="video-main-b" class="film-video hidden" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
-        <canvas id="video-hold" class="film-canvas hidden"></canvas>
-        <video id="video-review" class="film-video hidden" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
-        <div id="backdrop-layer" class="backdrop-layer">
-          <video id="video-backdrop" class="backdrop-video" src="./assets/chapters/01/home-ch01.mp4" poster="./assets/chapters/01/poster.webp" autoplay muted loop playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
-          <img id="backdrop-poster" class="backdrop-poster" src="./assets/chapters/01/poster.webp" alt="" />
+        <!-- Double-buffered A/B video playback slots -->
+        <video id="video-a" class="film-video" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
+        <video id="video-b" class="film-video is-hidden" playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
+        <!-- Voyage 6-slot dynamic memory video overlay (muted, frame-synced to base) -->
+        <video id="video-overlay" class="film-video film-video-overlay is-hidden" muted playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
+        <!-- Freeze-frame bridge canvas preventing any black flash on transition -->
+        <canvas id="hold-canvas" class="hold-canvas is-hidden"></canvas>
+
+        <!-- Home animated backdrop -->
+        <div id="home-backdrop" class="home-backdrop">
+          <img id="home-poster" class="home-poster" src="./assets/ui/home_poster.webp" alt="" />
+          <video id="home-video" class="home-video" src="./assets/media/home_loop.mp4" poster="./assets/ui/home_poster.webp" autoplay muted loop playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
         </div>
-        <script>
-          document.addEventListener("WeixinJSBridgeReady", function () {
-            var v = document.getElementById("video-backdrop");
-            if (v && v.paused) { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-          }, false);
-        </script>
-        <canvas id="caption-canvas" class="overlay-canvas passthrough"></canvas>
-        <canvas id="fx-canvas" class="overlay-canvas passthrough"></canvas>
-        <div id="hud-layer" class="hud-layer"></div>
-        <div id="buffer-indicator" class="buffer-indicator hidden" aria-live="polite">
+
+        <!-- Intertitle card (e.g., 两个多月后 · 初夏) -->
+        <div id="intertitle-layer" class="intertitle-layer is-hidden"></div>
+
+        <!-- Voyage top-center pale moon-gold bare lyrics (ZERO black box!) -->
+        <div id="lyric-layer" class="lyric-layer is-hidden" aria-live="off">
+          <span id="lyric-text" class="lyric-text"></span>
+        </div>
+
+        <!-- Dialogue subtitles -->
+        <div id="subtitle-layer" class="subtitle-layer is-hidden" aria-live="polite">
+          <span id="subtitle-text" class="subtitle-text"></span>
+        </div>
+
+        <!-- Subtle character nameplate & witness badge -->
+        <div id="badge-layer" class="badge-layer"></div>
+
+        <!-- Interactive QTE overlay (Jade slap / Latch right-swipe / Wall hold) -->
+        <div id="qte-layer" class="qte-layer is-hidden"></div>
+
+        <!-- Choice overlay -->
+        <div id="choice-layer" class="choice-layer is-hidden"></div>
+
+        <!-- In-film HUD -->
+        <div id="hud-layer" class="hud-layer is-hidden"></div>
+
+        <!-- Ending / verdict card layer -->
+        <div id="ending-layer" class="ending-layer is-hidden"></div>
+
+        <!-- Storyline modal -->
+        <div id="storyline-layer" class="storyline-layer is-hidden"></div>
+
+        <!-- Gentle loading / buffering dot -->
+        <div id="buffer-indicator" class="buffer-indicator is-hidden" aria-live="polite">
           <span class="buffer-dot"></span><span>画卷舒展中…</span>
         </div>
+
+        <!-- Toast notification -->
+        <div id="toast-bar" class="toast-bar is-hidden" role="status" aria-live="polite"></div>
       </div>
 
-      <!-- Full-stage overlays (Prologue, Branch Map, Library, Settings, Modals) -->
-      <div id="overlay-root" class="overlay-root hidden"></div>
-
-      <!-- Global toast message -->
-      <div id="toast-bar" class="toast-bar hidden" role="status" aria-live="polite"></div>
-
-      <!-- Initial loader -->
-      <div id="boot-screen" class="boot-screen">
-        <div class="boot-emblem">镜花缘</div>
-        <div class="boot-sub">第一章　·　洛城春宴</div>
-        <div class="boot-status" id="boot-status">正在载入春宴画卷…</div>
-      </div>
+      <!-- Home screen layer (matches 16:9 frame on desktop/landscape, uses full safe viewport on mobile portrait) -->
+      <div id="home-layer" class="home-layer"></div>
     </div>
   </div>
 
-  <!-- Hidden video preloader pool -->
-  <div id="preload-pool" class="sr-only" aria-hidden="true"></div>
-
-  <script type="module" src="./js/app.js?v=20261221c"></script>
+  <script>
+    document.addEventListener("WeixinJSBridgeReady", function () {
+      var v = document.getElementById("home-video");
+      if (v && v.paused) {
+        v.muted = true;
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+    }, false);
+  </script>
+  <script type="module" src="./js/app.js?v=20261230b"></script>
 </body>
 </html>

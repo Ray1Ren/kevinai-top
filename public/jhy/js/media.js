@@ -1,5 +1,9 @@
 /**
- * AssetBank + Seamless Web Video Transport + Preloader + Ambient SceneBed.
+ * Zero-Interruption Media Engine:
+ * 1. Branch-Lookahead Blob Preloader with safe 120 MB LRU eviction (0ms branch click startup).
+ * 2. Double-Buffered A/B <video> transport with monotonic transitionEpoch guard & hold-canvas bridge.
+ * 3. Sample-accurate Web Audio sync engine for Voyage conditional audio slots, wait loops, and QTE hold beds.
+ * 4. Frame-synced Voyage conditional video overlay slot (6 dynamic memory slots without interrupting OST!).
  */
 
 export function assetUrl(relPath) {
@@ -9,137 +13,411 @@ export function assetUrl(relPath) {
   return `${cleanBase}assets/${cleanRel}`;
 }
 
-export class AssetBank {
-  constructor(onImageReady) {
-    this.onImageReady = onImageReady || (() => {});
-    this.platesMeta = {};
-    this.plateImages = new Map();
-    this.ui = {};
-    this.chapterPosters = new Map();
+export function mediaUrl(file) {
+  return assetUrl(`media/${file}`);
+}
+
+export class BlobPreloader {
+  constructor(maxBytes = 120 * 1024 * 1024, maxConcurrent = 3) {
+    this.maxBytes = maxBytes;
+    this.maxConcurrent = maxConcurrent;
+    this.entries = new Map(); // url -> { blobUrl, bytes, lastUsed }
+    this.inflight = new Map(); // url -> Promise
+    this.queue = [];
+    this.activeCount = 0;
+    this.totalBytes = 0;
+    this.pinned = new Set();
+    this.hits = 0;
+    this.misses = 0;
   }
 
-  async boot() {
-    const [story, words, subs, chapters, plates] = await Promise.all([
-      fetch(assetUrl("data/story.json")).then((r) => r.json()),
-      fetch(assetUrl("data/words.json")).then((r) => r.json()),
-      fetch(assetUrl("data/subtitles.json")).then((r) => r.json()),
-      fetch(assetUrl("data/chapters.json")).then((r) => r.json()),
-      fetch(assetUrl("data/plates.json")).then((r) => r.json()),
-    ]);
-    this.platesMeta = plates;
+  setPinned(urls) {
+    this.pinned = new Set(urls.filter(Boolean));
+  }
 
-    // Preload critical UI sprites & backgrounds
-    const uiKeys = [
-      ["voyage", "ui/voyage.webp"],
-      ["fork", "ui/fork.webp"],
-      ["nameplate", "ui/nameplate.webp"],
-      ["night", "ui/night.webp"],
-      ["cover", "ui/cover.webp"],
-    ];
-    await Promise.all(
-      uiKeys.map(
-        ([k, p]) =>
-          new Promise((resolve) => {
-            const img = new Image();
-            img.decoding = "async";
-            img.onload = () => {
-              this.ui[k] = img;
-              resolve();
-            };
-            img.onerror = () => resolve();
-            img.src = assetUrl(p);
-          })
-      )
-    );
+  has(url) {
+    return this.entries.has(url);
+  }
 
-    // Warm essential silk/dusk plates + chapter home & wait posters so choices NEVER flash black
-    for (const k of ["travel-silk", "dusk", "night", "silk"]) {
-      this.getPlate(k);
+  resolve(url) {
+    const entry = this.entries.get(url);
+    if (entry) {
+      entry.lastUsed = performance.now();
+      this.hits += 1;
+      return { src: entry.blobUrl, fromBlob: true };
     }
-    for (const ch of chapters) {
-      if (ch.poster) this.getChapterPoster(ch.id, ch.poster);
-      if (ch.waitPosters) {
-        for (const wp of Object.values(ch.waitPosters)) {
-          this.getChapterPoster(ch.id, wp);
+    this.misses += 1;
+    return { src: url, fromBlob: false };
+  }
+
+  prefetch(urls, priority = false) {
+    const list = Array.isArray(urls) ? urls : [urls];
+    for (const url of list) {
+      if (!url || this.entries.has(url) || this.inflight.has(url)) continue;
+      if (this.queue.includes(url)) {
+        if (priority) {
+          this.queue = [url, ...this.queue.filter((u) => u !== url)];
         }
+        continue;
       }
+      if (priority) this.queue.unshift(url);
+      else this.queue.push(url);
     }
-
-    return { story, words, subs, chapters, plates };
+    this._pump();
   }
 
-  plateMeta(key, small = false) {
-    return (small && this.platesMeta[`${key}.thumb`]) || this.platesMeta[key] || null;
+  async ensure(url) {
+    if (!url) return null;
+    if (this.entries.has(url)) {
+      this.entries.get(url).lastUsed = performance.now();
+      return this.entries.get(url).blobUrl;
+    }
+    if (this.inflight.has(url)) return this.inflight.get(url);
+    this.prefetch([url], true);
+    if (this.inflight.has(url)) return this.inflight.get(url);
+    return new Promise((resolve) => {
+      const check = () => {
+        if (this.entries.has(url)) return resolve(this.entries.get(url).blobUrl);
+        if (this.inflight.has(url)) return this.inflight.get(url).then(resolve);
+        setTimeout(check, 40);
+      };
+      check();
+    });
   }
 
-  getPlate(key, small = false) {
-    const meta = this.plateMeta(key, small);
-    if (!meta) return null;
-    const file = meta.file;
-    if (this.plateImages.has(file)) return this.plateImages.get(file);
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => this.onImageReady();
-    img.src = assetUrl(`plates/${file}`);
-    this.plateImages.set(file, img);
-    return img;
+  _pump() {
+    while (this.activeCount < this.maxConcurrent && this.queue.length > 0) {
+      const url = this.queue.shift();
+      if (!url || this.entries.has(url) || this.inflight.has(url)) continue;
+      this.activeCount += 1;
+      const p = this._fetchOne(url).finally(() => {
+        this.activeCount -= 1;
+        this.inflight.delete(url);
+        this._pump();
+      });
+      this.inflight.set(url, p);
+    }
   }
 
-  getChapterPoster(chapterId, file) {
-    const rel = `chapters/${chapterId}/${file}`;
-    if (this.chapterPosters.has(rel)) return this.chapterPosters.get(rel);
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => this.onImageReady();
-    img.src = assetUrl(rel);
-    this.chapterPosters.set(rel, img);
-    return img;
+  async _fetchOne(url) {
+    try {
+      const resp = await fetch(url, { credentials: "same-origin" });
+      if (!resp.ok) return null;
+      const blob = await resp.blob();
+      const bytes = blob.size;
+      this._evictIfNeeded(bytes);
+      const blobUrl = URL.createObjectURL(blob);
+      this.entries.set(url, { blobUrl, bytes, lastUsed: performance.now() });
+      this.totalBytes += bytes;
+      return blobUrl;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  _evictIfNeeded(neededBytes) {
+    if (this.totalBytes + neededBytes <= this.maxBytes) return;
+    const candidates = Array.from(this.entries.entries())
+      .filter(([u]) => !this.pinned.has(u))
+      .sort((a, b) => a[1].lastUsed - b[1].lastUsed);
+    for (const [url, entry] of candidates) {
+      if (this.totalBytes + neededBytes <= this.maxBytes) break;
+      try {
+        URL.revokeObjectURL(entry.blobUrl);
+      } catch (_) {}
+      this.entries.delete(url);
+      this.totalBytes = Math.max(0, this.totalBytes - entry.bytes);
+    }
+  }
+
+  stats() {
+    return {
+      cachedCount: this.entries.size,
+      cachedFiles: Array.from(this.entries.keys()).map((u) => u.split("/").pop()),
+      inflightCount: this.inflight.size,
+      totalMB: Number((this.totalBytes / 1024 / 1024).toFixed(2)),
+      hits: this.hits,
+      misses: this.misses,
+    };
   }
 }
 
-export class VideoTransport {
-  constructor(videoEl, holdCanvas, bufferEl) {
-    this.video = videoEl;
+export class WebAudioHelper {
+  constructor() {
+    this.ctx = null;
+    this.buffers = new Map();
+    this.decoding = new Map();
+    this.muted = false;
+    this.volume = 1.0;
+    this.loopSource = null;
+    this.loopGain = null;
+    this.loopUrl = "";
+    this.oneShotSource = null;
+    this.homeSource = null;
+    this.homeGain = null;
+    this.homePlaying = false;
+    this.voyageActive = new Map(); // slotKey -> { source, gain, start, end }
+  }
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  unlock() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    try {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch (_) {}
+  }
+
+  async loadBuffer(url) {
+    if (!url) return null;
+    if (this.buffers.has(url)) return this.buffers.get(url);
+    if (this.decoding.has(url)) return this.decoding.get(url);
+    const p = (async () => {
+      try {
+        const ctx = this.ensureContext();
+        if (!ctx) return null;
+        const resp = await fetch(url);
+        if (!resp.ok) return null;
+        const arr = await resp.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr);
+        this.buffers.set(url, decoded);
+        return decoded;
+      } catch (_) {
+        return null;
+      } finally {
+        this.decoding.delete(url);
+      }
+    })();
+    this.decoding.set(url, p);
+    return p;
+  }
+
+  setMuted(muted) {
+    this.muted = Boolean(muted);
+    const g = this.muted ? 0 : this.volume;
+    const now = this.ctx ? this.ctx.currentTime : 0;
+    if (this.loopGain && this.ctx) this.loopGain.gain.setTargetAtTime(g, now, 0.02);
+    if (this.homeGain && this.ctx) this.homeGain.gain.setTargetAtTime(g, now, 0.03);
+    for (const item of this.voyageActive.values()) {
+      if (item.gain && this.ctx) item.gain.gain.setTargetAtTime(g, now, 0.02);
+    }
+  }
+
+  async startHomeBgm(url) {
+    this.homePlaying = true;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const buf = await this.loadBuffer(url);
+    if (!buf || !this.homePlaying) return;
+    this.stopHomeBgm(false);
+    this.homePlaying = true;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = this.muted ? 0 : this.volume;
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    try {
+      src.start(0);
+      this.homeSource = src;
+      this.homeGain = gain;
+    } catch (_) {}
+  }
+
+  stopHomeBgm(resetFlag = true) {
+    if (resetFlag) this.homePlaying = false;
+    if (this.homeSource) {
+      try { this.homeSource.stop(); } catch (_) {}
+      this.homeSource = null;
+    }
+    this.homeGain = null;
+  }
+
+  async startLoop(url) {
+    if (!url) return;
+    if (this.loopUrl === url && this.loopSource) return;
+    this.stopLoop();
+    this.loopUrl = url;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const buf = await this.loadBuffer(url);
+    if (!buf || this.loopUrl !== url) return;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = this.muted ? 0 : this.volume;
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    try {
+      src.start(0);
+      this.loopSource = src;
+      this.loopGain = gain;
+    } catch (_) {}
+  }
+
+  stopLoop() {
+    this.loopUrl = "";
+    if (this.loopSource) {
+      try { this.loopSource.stop(); } catch (_) {}
+      this.loopSource = null;
+    }
+    this.loopGain = null;
+  }
+
+  async playOneShot(url, delaySec = 0) {
+    this.stopOneShot();
+    const ctx = this.ensureContext();
+    if (!ctx || this.muted) return false;
+    const buf = await this.loadBuffer(url);
+    if (!buf) return false;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const gain = ctx.createGain();
+    gain.gain.value = this.muted ? 0 : this.volume;
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    try {
+      src.start(ctx.currentTime + Math.max(0, delaySec));
+      this.oneShotSource = src;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  stopOneShot() {
+    if (this.oneShotSource) {
+      try { this.oneShotSource.stop(); } catch (_) {}
+      this.oneShotSource = null;
+    }
+  }
+
+  /**
+   * Synchronize conditional audio cues during Voyage OST without interrupting music.
+   */
+  syncVoyageAudio(cues, mediaTime, playing) {
+    if (!playing) {
+      this.stopVoyageAudio();
+      return;
+    }
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    for (const cue of cues) {
+      const key = `${cue.slot}:${cue.file}`;
+      const inRange = mediaTime >= cue.start && mediaTime < cue.end - 0.03;
+      const active = this.voyageActive.get(key);
+      if (inRange && !active) {
+        const buf = this.buffers.get(mediaUrl(cue.file));
+        if (!buf) continue;
+        const offset = Math.max(0, mediaTime - cue.start);
+        const rem = Math.min(buf.duration - offset, cue.end - mediaTime);
+        if (rem <= 0.02) continue;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const gain = ctx.createGain();
+        gain.gain.value = this.muted ? 0 : this.volume;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        try {
+          src.start(0, offset, rem);
+          this.voyageActive.set(key, { source: src, gain, startedAtMedia: mediaTime, startedAtCtx: ctx.currentTime });
+          src.onended = () => {
+            if (this.voyageActive.get(key)?.source === src) this.voyageActive.delete(key);
+          };
+        } catch (_) {}
+      } else if (!inRange && active) {
+        try { active.source.stop(); } catch (_) {}
+        this.voyageActive.delete(key);
+      } else if (inRange && active) {
+        // Check drift > 120ms (e.g. after user scrubbed Voyage)
+        const expectedMedia = active.startedAtMedia + (ctx.currentTime - active.startedAtCtx);
+        if (Math.abs(expectedMedia - mediaTime) > 0.14) {
+          try { active.source.stop(); } catch (_) {}
+          this.voyageActive.delete(key);
+        }
+      }
+    }
+  }
+
+  stopVoyageAudio() {
+    for (const item of this.voyageActive.values()) {
+      try { item.source.stop(); } catch (_) {}
+    }
+    this.voyageActive.clear();
+  }
+}
+
+export class MediaEngine {
+  constructor({ videoA, videoB, videoOverlay, holdCanvas, bufferEl }) {
+    this.slots = [videoA, videoB];
+    this.activeIdx = 0;
+    this.overlay = videoOverlay;
     this.holdCanvas = holdCanvas;
     this.bufferEl = bufferEl;
-    this.generation = 0;
-    this.ready = false;
-    this.failed = false;
-    this.limit = Infinity;
-    this.currentUrl = "";
-    this.ended = null;
-    this.problem = null;
-    this._rate = 1;
-    this._volume = 1;
-    this._muted = false;
-    this._endFired = false;
-    this._bufferTimer = null;
+    this.preloader = new BlobPreloader(120 * 1024 * 1024, 3);
+    this.audio = new WebAudioHelper();
 
-    this.video.addEventListener("ended", () => {
-      if (this.ready && !this._endFired) {
-        this._endFired = true;
-        if (this.ended) this.ended();
-      }
+    this.epoch = 0;
+    this.muted = false;
+    this.rate = 1.0;
+    this.currentFile = "";
+    this.standbyFile = "";
+    this.standbyStart = 0;
+    this.standbyReady = false;
+    this.onEnded = null;
+    this.overlayFile = "";
+    this.overlayActive = false;
+    this._bufTimer = null;
+    this._unlocked = false;
+
+    this.slots.forEach((v, idx) => {
+      v.addEventListener("ended", () => {
+        if (idx !== this.activeIdx) return;
+        if (this.onEnded) this.onEnded(this.epoch);
+      });
+      v.addEventListener("waiting", () => {
+        if (idx !== this.activeIdx || v.paused) return;
+        clearTimeout(this._bufTimer);
+        this._bufTimer = setTimeout(() => {
+          if (idx === this.activeIdx && v.readyState < 3 && !v.paused) {
+            this.bufferEl.classList.remove("is-hidden");
+          }
+        }, 420);
+      });
+      const clearBuf = () => {
+        if (idx !== this.activeIdx) return;
+        clearTimeout(this._bufTimer);
+        this.bufferEl.classList.add("is-hidden");
+      };
+      v.addEventListener("playing", clearBuf);
+      v.addEventListener("canplay", clearBuf);
+      v.addEventListener("pause", clearBuf);
     });
-    this.video.addEventListener("waiting", () => {
-      if (!this.bufferEl || !this.ready) return;
-      clearTimeout(this._bufferTimer);
-      this._bufferTimer = setTimeout(() => {
-        if (this.video.readyState < 3 && !this.video.paused) {
-          this.bufferEl.classList.remove("hidden");
-        }
-      }, 380);
-    });
-    const clearBuf = () => {
-      clearTimeout(this._bufferTimer);
-      if (this.bufferEl) this.bufferEl.classList.add("hidden");
-    };
-    this.video.addEventListener("playing", clearBuf);
-    this.video.addEventListener("pause", clearBuf);
-    this.video.addEventListener("canplay", clearBuf);
-    this.video.addEventListener("error", () => {
-      if (this.currentUrl) this.fail();
-    });
+  }
+
+  get video() {
+    return this.slots[this.activeIdx];
+  }
+
+  get standby() {
+    return this.slots[1 - this.activeIdx];
   }
 
   get now() {
@@ -147,461 +425,292 @@ export class VideoTransport {
     return Number.isFinite(t) ? t : 0;
   }
 
+  get duration() {
+    const d = this.video.duration;
+    return Number.isFinite(d) && d > 0 ? d : 0;
+  }
+
   get paused() {
     return this.video.paused;
   }
 
-  setVolume(vol) {
-    this._volume = Math.max(0, Math.min(1, vol));
-    this.video.volume = this._volume;
+  unlockFromGesture() {
+    this.audio.unlock();
+    if (this._unlocked) return;
+    this._unlocked = true;
+    for (const v of this.slots) {
+      try {
+        const wasMuted = v.muted;
+        v.muted = false;
+        const p = v.play();
+        v.pause();
+        if (p && p.catch) p.catch(() => {});
+        v.muted = wasMuted;
+      } catch (_) {}
+    }
+    try {
+      this.overlay.muted = true;
+      const p = this.overlay.play();
+      this.overlay.pause();
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) {}
+  }
+
+  setMuted(muted) {
+    this.muted = Boolean(muted);
+    this.video.muted = this.muted;
+    this.audio.setMuted(this.muted);
   }
 
   setRate(rate) {
-    this._rate = rate;
+    this.rate = rate;
     this.video.playbackRate = rate;
     this.video.defaultPlaybackRate = rate;
   }
 
-  setMuted(m) {
-    this._muted = Boolean(m);
-    this.video.muted = this._muted;
-  }
-
-  holdFrame() {
-    if (!this.holdCanvas) return;
-    if (this.video.readyState >= 2 && this.video.videoWidth > 0) {
-      this.holdCanvas.width = this.video.videoWidth;
-      this.holdCanvas.height = this.video.videoHeight;
-      const ctx = this.holdCanvas.getContext("2d");
-      ctx.drawImage(this.video, 0, 0, this.holdCanvas.width, this.holdCanvas.height);
-      this.holdCanvas.classList.remove("hidden");
+  holdCurrentFrame() {
+    const v = this.video;
+    if (v.readyState >= 2 && v.videoWidth > 0) {
+      this.holdCanvas.width = v.videoWidth;
+      this.holdCanvas.height = v.videoHeight;
+      this.holdCanvas.getContext("2d").drawImage(v, 0, 0, v.videoWidth, v.videoHeight);
+      this.holdCanvas.classList.remove("is-hidden");
     }
-  }
-
-  holdImage(imgOrCanvas) {
-    if (!this.holdCanvas || !imgOrCanvas) return;
-    const w = imgOrCanvas.videoWidth || imgOrCanvas.naturalWidth || imgOrCanvas.width;
-    const h = imgOrCanvas.videoHeight || imgOrCanvas.naturalHeight || imgOrCanvas.height;
-    if (!w || !h) return;
-    this.holdCanvas.width = w;
-    this.holdCanvas.height = h;
-    const ctx = this.holdCanvas.getContext("2d");
-    ctx.drawImage(imgOrCanvas, 0, 0, w, h);
-    this.holdCanvas.classList.remove("hidden");
   }
 
   clearHold() {
-    if (this.holdCanvas) this.holdCanvas.classList.add("hidden");
+    this.holdCanvas.classList.add("is-hidden");
   }
 
-  reveal() {
-    if (!this.holdCanvas) return;
-    if (this.video.readyState >= 2) {
-      requestAnimationFrame(() => this.clearHold());
-    } else {
-      const gen = this.generation;
-      const onCan = () => {
-        if (gen === this.generation) requestAnimationFrame(() => this.clearHold());
+  /**
+   * Pre-mount a deterministic next video into the hidden standby slot B so cut is instant (0ms).
+   */
+  warmStandby(file, start = 0) {
+    if (!file || (this.standbyFile === file && Math.abs(this.standbyStart - start) < 0.05 && this.standbyReady)) {
+      return;
+    }
+    const url = mediaUrl(file);
+    const { src } = this.preloader.has(url) ? { src: this.preloader.entries.get(url).blobUrl } : { src: url };
+    const sb = this.standby;
+    this.standbyFile = file;
+    this.standbyStart = start;
+    this.standbyReady = false;
+    sb.pause();
+    sb.muted = true;
+    sb.loop = false;
+    sb.src = src;
+    sb.load();
+    const onMeta = () => {
+      if (this.standbyFile !== file) return;
+      if (start > 0.02) {
+        try { sb.currentTime = start; } catch (_) {}
+      }
+      const markReady = () => {
+        if (this.standbyFile === file) this.standbyReady = true;
       };
-      this.video.addEventListener("loadeddata", onCan, { once: true });
-    }
-  }
-
-  captureDataCanvas() {
-    if (this.video.readyState < 2 || !this.video.videoWidth) return null;
-    const c = document.createElement("canvas");
-    c.width = this.video.videoWidth;
-    c.height = this.video.videoHeight;
-    c.getContext("2d").drawImage(this.video, 0, 0, c.width, c.height);
-    return c;
-  }
-
-  reset() {
-    this.generation += 1;
-    this.video.pause();
-    this.ready = false;
-    this.failed = false;
-    this._endFired = false;
-    clearTimeout(this._bufferTimer);
-    if (this.bufferEl) this.bufferEl.classList.add("hidden");
-  }
-
-  open(url, at, through, muted, onReady) {
-    this.generation += 1;
-    const gen = this.generation;
-    this.video.pause();
-    this.ready = false;
-    this.failed = false;
-    this._endFired = false;
-    this.limit = through;
-    this.setMuted(muted);
-    this.video.volume = this._volume;
-    this.video.playbackRate = this._rate;
-
-    const fullUrl = new URL(url, window.location.href).href;
-    const sameUrl = this.currentUrl === fullUrl;
-
-    const finishSeek = () => {
-      if (gen !== this.generation || this.failed || this.ready) return;
-      this.ready = true;
-      if (onReady) onReady();
+      if (sb.readyState >= 3) markReady();
+      else sb.addEventListener("canplay", markReady, { once: true });
     };
+    sb.addEventListener("loadedmetadata", onMeta, { once: true });
+  }
 
-    const doSeek = () => {
-      if (gen !== this.generation || this.failed) return;
-      const clamped = Math.max(0, Math.min(at, Number.isFinite(this.video.duration) ? this.video.duration : at));
-      if (Math.abs(this.video.currentTime - clamped) < 0.008) {
-        // On iOS Safari, assigning currentTime = 0 when already 0 does NOT fire 'seeked'!
-        if (this.video.readyState >= 2) {
-          finishSeek();
-        } else {
-          const onData = () => finishSeek();
-          this.video.addEventListener("loadeddata", onData, { once: true });
-          this.video.addEventListener("canplay", onData, { once: true });
-          // If metadata is ready at t=0 and browser defers loadeddata until play(), mark ready after short grace
-          setTimeout(() => {
-            if (gen === this.generation && !this.ready && !this.failed && this.video.readyState >= 1) {
-              finishSeek();
-            }
-          }, 450);
-        }
-        return;
-      }
-      const onSeeked = () => finishSeek();
-      this.video.addEventListener("seeked", onSeeked, { once: true });
+  /**
+   * Atomic transition to target file with monotonic epoch guard, double-buffer swap, and Blob pool hit.
+   */
+  async loadAndPlay(file, { start = 0, loop = false, muted = false, rate = 1.0, holdFrame = true, autoPlay = true } = {}) {
+    this.epoch += 1;
+    const myEpoch = this.epoch;
+    this.hideOverlay();
+    this.audio.stopVoyageAudio();
+    clearTimeout(this._bufTimer);
+    this.bufferEl.classList.add("is-hidden");
+
+    const prevVideo = this.video;
+    if (holdFrame && this.currentFile) {
+      this.holdCurrentFrame();
+    } else {
+      this.clearHold();
+    }
+
+    const url = mediaUrl(file);
+    const useStandbyHit = this.standbyFile === file && Math.abs(this.standbyStart - start) < 0.05 && this.standby.readyState >= 2;
+
+    // Always load incoming into the standby slot, then swap atomically
+    const nextIdx = 1 - this.activeIdx;
+    const nextVideo = this.slots[nextIdx];
+
+    if (useStandbyHit) {
+      // Count Blob cache hit if cached in pool too
+      if (this.preloader.has(url)) this.preloader.resolve(url);
+      this.standbyFile = "";
+      this.standbyReady = false;
+    } else {
+      this.standbyFile = "";
+      this.standbyReady = false;
+      const { src } = this.preloader.resolve(url);
+      nextVideo.pause();
+      nextVideo.src = src;
+      nextVideo.load();
+      await this._waitForSeekReady(nextVideo, start, myEpoch);
+      if (myEpoch !== this.epoch) return false;
+    }
+
+    if (myEpoch !== this.epoch) return false;
+
+    nextVideo.loop = Boolean(loop);
+    nextVideo.muted = Boolean(muted || this.muted);
+    nextVideo.playbackRate = rate;
+    nextVideo.defaultPlaybackRate = rate;
+    nextVideo.style.transform = "";
+    nextVideo.style.transformOrigin = "center center";
+
+    // Atomic layer swap
+    prevVideo.pause();
+    nextVideo.classList.remove("is-hidden");
+    prevVideo.classList.add("is-hidden");
+    this.activeIdx = nextIdx;
+    this.currentFile = file;
+    this.rate = rate;
+
+    if (autoPlay) {
       try {
-        this.video.currentTime = clamped;
+        await nextVideo.play();
       } catch (_) {
-        finishSeek();
-      }
-      setTimeout(() => {
-        if (gen === this.generation && !this.ready && !this.failed && this.video.readyState >= 1) {
-          finishSeek();
+        // Fallback for strict autoplay policies: try muted start if unmuted blocked
+        if (!nextVideo.muted) {
+          nextVideo.muted = true;
+          try { await nextVideo.play(); } catch (_) {}
         }
-      }, 1500);
-    };
-
-    if (sameUrl && this.video.readyState >= 1) {
-      doSeek();
-      return;
-    }
-
-    this.currentUrl = fullUrl;
-    if (this.bufferEl) {
-      clearTimeout(this._bufferTimer);
-      this._bufferTimer = setTimeout(() => {
-        if (gen === this.generation && !this.ready) this.bufferEl.classList.remove("hidden");
-      }, 350);
-    }
-
-    if (!sameUrl || !this.video.src) {
-      this.video.src = fullUrl;
-      this.video.load();
-    } else if (this.video.error || this.video.networkState !== 2) {
-      this.video.load();
-    }
-    this.video.addEventListener(
-      "loadedmetadata",
-      () => {
-        if (gen !== this.generation) return;
-        this.video.volume = this._volume;
-        this.video.playbackRate = this._rate;
-        this.video.muted = this._muted;
-        doSeek();
-      },
-      { once: true }
-    );
-  }
-
-  locate(t, done) {
-    this.generation += 1;
-    const gen = this.generation;
-    this.ready = false;
-    this._endFired = false;
-    this.video.pause();
-    const target = Math.max(0, t);
-    if (Math.abs(this.video.currentTime - target) < 0.008) {
-      this.ready = true;
-      if (done) done();
-      return;
-    }
-    const finish = () => {
-      if (gen !== this.generation || this.failed || this.ready) return;
-      this.ready = true;
-      if (done) done();
-    };
-    this.video.addEventListener("seeked", finish, { once: true });
-    try {
-      this.video.currentTime = target;
-    } catch (_) {
-      finish();
-    }
-    setTimeout(() => {
-      if (gen === this.generation && !this.ready && !this.failed && this.video.readyState >= 1) {
-        finish();
       }
-    }, 1500);
-  }
-
-  play(onBlocked = null) {
-    this.video.playbackRate = this._rate;
-    this.video.volume = this._volume;
-    this.video.muted = this._muted;
-    const p = this.video.play();
-    if (p && typeof p.catch === "function") {
-      p.catch((err) => {
-        if (onBlocked) onBlocked(err);
-      });
     }
+
+    if (myEpoch !== this.epoch) return false;
+    requestAnimationFrame(() => {
+      if (myEpoch === this.epoch) this.clearHold();
+    });
+    return true;
   }
 
-  unlockFromGesture(primeUrl = null) {
-    // Bless the media element for UNMUTED playback inside a user tap gesture (iOS Safari + Android Chrome / WeChat).
-    // Calling play() while muted does NOT lift the audio autoplay restriction in WebKit or Blink.
-    if (this._unlocked) return;
-    this._unlocked = true;
-    try {
-      if (primeUrl && !this.currentUrl) {
-        const fullUrl = new URL(primeUrl, window.location.href).href;
-        this.currentUrl = fullUrl;
-        this.video.src = fullUrl;
+  _waitForSeekReady(v, start, myEpoch) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      const safety = setTimeout(done, 2500);
+      const finish = () => {
+        clearTimeout(safety);
+        done();
+      };
+
+      const doSeek = () => {
+        if (myEpoch !== this.epoch) return finish();
+        const clamped = Math.max(0, Math.min(start, Number.isFinite(v.duration) ? Math.max(0, v.duration - 0.04) : start));
+        if (Math.abs(v.currentTime - clamped) < 0.01) {
+          if (v.readyState >= 2) return finish();
+          v.addEventListener("loadeddata", finish, { once: true });
+          v.addEventListener("canplay", finish, { once: true });
+          setTimeout(finish, 450);
+          return;
+        }
+        v.addEventListener("seeked", finish, { once: true });
+        try { v.currentTime = clamped; } catch (_) { finish(); }
+        setTimeout(finish, 1200);
+      };
+
+      if (v.readyState >= 1) doSeek();
+      else {
+        v.addEventListener("loadedmetadata", doSeek, { once: true });
+        v.addEventListener("error", finish, { once: true });
       }
-      this.video.muted = false;
-      const p = this.video.play();
-      this.video.pause();
-      if (p && typeof p.catch === "function") p.catch(() => {});
+    });
+  }
+
+  seekTo(targetSec) {
+    const v = this.video;
+    if (!Number.isFinite(v.duration) || v.duration <= 0) return;
+    const clamped = Math.max(0, Math.min(targetSec, Math.max(0, v.duration - 0.05)));
+    try {
+      v.currentTime = clamped;
     } catch (_) {}
   }
 
   pause() {
     this.video.pause();
+    this.overlay.pause();
+    this.audio.stopVoyageAudio();
   }
 
-  checkLimit() {
-    if (!this.ready || this.failed || this.video.paused || this._endFired) return;
-    if (this.now >= this.limit - 0.002) {
-      this._endFired = true;
-      this.video.pause();
-      if (this.ended) this.ended();
-    }
-  }
-
-  fail() {
-    if (this.failed) return;
-    this.video.pause();
-    this.ready = false;
-    this.failed = true;
-    clearTimeout(this._bufferTimer);
-    if (this.bufferEl) this.bufferEl.classList.add("hidden");
-    if (this.problem) this.problem();
-  }
-}
-
-export class BackdropPlayer {
-  constructor(layerEl, posterEl, videoEl) {
-    this.layer = layerEl;
-    this.poster = posterEl;
-    this.video = videoEl;
-    this.key = "";
-    this.hidden = false;
-    this.wantsPlay = true;
-    this._revealed = false;
-
-    const revealIfDecoded = () => {
-      if (!this.hidden && this.video.videoWidth > 0 && this.video.readyState >= 2 && !this.video.paused) {
-        this._revealed = true;
-        this.poster.classList.add("revealed");
-      }
-    };
-    const retryIfWanted = () => {
-      if (!this.hidden && this.wantsPlay && this.video.paused) {
-        this.tryResume();
-      } else {
-        revealIfDecoded();
-      }
-    };
-
-    this.video.addEventListener("playing", revealIfDecoded);
-    this.video.addEventListener("timeupdate", () => {
-      if (this.video.currentTime > 0.02) revealIfDecoded();
-    });
-    this.video.addEventListener("loadeddata", retryIfWanted);
-    this.video.addEventListener("canplay", retryIfWanted);
-    this.video.addEventListener("error", () => {
-      this._revealed = false;
-      this.poster.classList.remove("revealed");
-    });
-
-    // WeChat iOS/Android WebView autoplay hook
-    document.addEventListener(
-      "WeixinJSBridgeReady",
-      () => {
-        if (!this.hidden && this.wantsPlay) this.tryResume();
-      },
-      false
-    );
-
-    // If native HTML autoplay already started playing during boot, reflect it immediately
-    revealIfDecoded();
-  }
-
-  stop() {
-    this.video.pause();
-    this._revealed = false;
-    this.poster.classList.remove("revealed");
-    this.key = "";
-    this.hidden = true;
-    this.wantsPlay = false;
-    this.layer.classList.add("hidden");
-  }
-
-  show(key, movieUrl, posterUrl, play) {
-    const wasHidden = this.hidden;
-    this.hidden = false;
-    this.wantsPlay = Boolean(play);
-    this.layer.classList.remove("hidden");
-
-    const fullMovieUrl = movieUrl ? new URL(movieUrl, window.location.href).href : "";
-    const curMovieUrl = this.video.currentSrc || this.video.src || "";
-    const sameMovie = Boolean(fullMovieUrl && curMovieUrl === fullMovieUrl);
-
-    if (this.key !== key) {
-      this.key = key;
-      const alreadyPlayingSame = sameMovie && !this.video.paused && this.video.readyState >= 2 && this.video.videoWidth > 0;
-
-      if (posterUrl) {
-        const fullPosterUrl = new URL(posterUrl, window.location.href).href;
-        if (this.poster.src !== fullPosterUrl) {
-          this.poster.src = posterUrl;
-        }
-        this.video.poster = posterUrl;
-      }
-
-      if (alreadyPlayingSame) {
-        this._revealed = true;
-        this.poster.classList.add("revealed");
-      } else {
-        this._revealed = false;
-        this.poster.classList.remove("revealed");
-      }
-
-      this.video.muted = true;
-      this.video.defaultMuted = true;
-      this.video.loop = true;
-      this.video.playsInline = true;
-      this.video.setAttribute("muted", "");
-      this.video.setAttribute("playsinline", "");
-      this.video.setAttribute("webkit-playsinline", "true");
-
-      if (movieUrl && !sameMovie) {
-        this.video.src = fullMovieUrl;
-        this.video.load();
-      } else if (movieUrl && this.video.readyState === 0 && this.video.networkState !== 2) {
-        this.video.load();
-      }
-    }
-
-    if (play) {
-      this.tryResume();
-      if (wasHidden) {
-        requestAnimationFrame(() => {
-          if (!this.hidden && this.wantsPlay && this.video.paused) this.tryResume();
-        });
-      }
-    } else {
-      this.video.pause();
-    }
-  }
-
-  unlockFromGesture() {
-    if (this._unlocked) return;
-    this._unlocked = true;
+  async resume() {
+    this.video.muted = this.muted;
+    this.video.playbackRate = this.rate;
     try {
-      this.video.muted = true;
-      this.video.defaultMuted = true;
-      const p = this.video.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => {
-          if (!this.wantsPlay || this.hidden) this.video.pause();
-          else if (this.video.videoWidth > 0 && this.video.readyState >= 2) {
-            this._revealed = true;
-            this.poster.classList.add("revealed");
-          }
-        }).catch(() => {});
-      }
+      await this.video.play();
     } catch (_) {}
   }
 
-  tryResume() {
-    if (this.hidden || !this.wantsPlay) return;
-    if (!this.video.src && !this.video.currentSrc) return;
-    this.video.muted = true;
-    this.video.defaultMuted = true;
-    this.video.playsInline = true;
-
-    const attempt = () => {
-      if (this.hidden || !this.wantsPlay) return;
-      const p = this.video.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => {
-          if (!this.hidden && this.video.videoWidth > 0 && this.video.readyState >= 2) {
-            this._revealed = true;
-            this.poster.classList.add("revealed");
-          }
-        }).catch(() => {
-          // Blocked by mobile Low Power Mode / strict WebView: keep crisp poster covering video
-          if (this.video.paused) {
-            this._revealed = false;
-            this.poster.classList.remove("revealed");
-          }
-        });
-      }
-    };
-
-    attempt();
-    if (this.video.paused && window.WeixinJSBridge && typeof window.WeixinJSBridge.invoke === "function") {
-      try {
-        window.WeixinJSBridge.invoke("getNetworkType", {}, () => {
-          if (!this.hidden && this.wantsPlay && this.video.paused) attempt();
-        });
-      } catch (_) {}
+  /**
+   * Synchronize Voyage conditional muted video overlay to voyage_base.currentTime with zero music break.
+   */
+  syncVoyageOverlay(plan, t, playing) {
+    if (!plan) {
+      this.hideOverlay();
+      return;
     }
-  }
+    const activeSlot = plan.videoOverlays.find((s) => t >= s.start - 0.04 && t < s.end - 0.02);
+    // Pre-mount upcoming overlay 2.5s early so display is instant at slot.start
+    const upcoming = !activeSlot
+      ? plan.videoOverlays.find((s) => t >= s.start - 2.5 && t < s.start)
+      : null;
 
-  captureExitFrame() {
-    if (this.hidden) return null;
-    if (this._revealed && this.video.readyState >= 2 && this.video.videoWidth) return this.video;
-    if (this.poster.complete && this.poster.naturalWidth) return this.poster;
-    return null;
-  }
-}
+    const targetSlot = activeSlot || upcoming;
+    if (!targetSlot) {
+      this.hideOverlay();
+      return;
+    }
 
-export class MediaPreloader {
-  constructor(poolEl) {
-    this.poolEl = poolEl;
-    this.cache = new Map();
-  }
+    if (this.overlayFile !== targetSlot.file) {
+      this.overlayFile = targetSlot.file;
+      const url = mediaUrl(targetSlot.file);
+      const { src } = this.preloader.has(url) ? { src: this.preloader.entries.get(url).blobUrl } : { src: url };
+      this.overlay.muted = true;
+      this.overlay.src = src;
+      this.overlay.load();
+    }
 
-  warm(urls) {
-    for (const url of urls) {
-      if (!url || this.cache.has(url)) continue;
-      if (this.cache.size >= 5) {
-        const oldestKey = this.cache.keys().next().value;
-        const oldEl = this.cache.get(oldestKey);
-        if (oldEl) {
-          oldEl.src = "";
-          oldEl.remove();
+    if (activeSlot) {
+      const localTarget = Math.max(0, t - activeSlot.start);
+      if (this.overlay.readyState >= 2) {
+        if (Math.abs(this.overlay.currentTime - localTarget) > 0.14) {
+          try { this.overlay.currentTime = localTarget; } catch (_) {}
         }
-        this.cache.delete(oldestKey);
+        if (playing && this.overlay.paused) {
+          this.overlay.play().catch(() => {});
+        } else if (!playing && !this.overlay.paused) {
+          this.overlay.pause();
+        }
+        if (!this.overlayActive) {
+          this.overlayActive = true;
+          this.overlay.classList.remove("is-hidden");
+        }
       }
-      const v = document.createElement("video");
-      v.preload = "auto";
-      v.muted = true;
-      v.playsInline = true;
-      v.src = url;
-      v.load();
-      this.poolEl.appendChild(v);
-      this.cache.set(url, v);
+    } else {
+      if (this.overlayActive) {
+        this.overlayActive = false;
+        this.overlay.classList.add("is-hidden");
+      }
+      if (!this.overlay.paused) this.overlay.pause();
+      if (this.overlay.readyState >= 1 && this.overlay.currentTime > 0.05) {
+        try { this.overlay.currentTime = 0; } catch (_) {}
+      }
     }
+  }
+
+  hideOverlay() {
+    this.overlayActive = false;
+    this.overlay.pause();
+    this.overlay.classList.add("is-hidden");
   }
 }
