@@ -1,5 +1,5 @@
 {
-  "version": "2.22.26-24fps-8bit",
+  "version": "2.22.27-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -270,8 +270,8 @@
       "duration": 175.032
     },
     "s02_court_chain.mp4": {
-      "bytes": 37750315,
-      "duration": 156.247
+      "bytes": 50412221,
+      "duration": 152.083
     },
     "s02_escort_A.mp4": {
       "bytes": 11975418,
