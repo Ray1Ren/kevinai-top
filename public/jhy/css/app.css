@@ -211,6 +211,18 @@ html, body {
     0 0 2px rgba(0, 0, 0, 0.95);
 }
 
+/* 仅放大桌面对话。宽屏触控设备及手机横屏沿用原字号。 */
+@media (hover: hover) and (pointer: fine) and (min-width: 641px) and (min-height: 450px) {
+  .subtitle-text {
+    font-size: clamp(18px, 2.73vw, 33px);
+  }
+
+  /* 小窗口展开控制条时，字幕留在进度条上方。 */
+  .subtitle-layer.with-hud {
+    bottom: max(13.5%, 76px);
+  }
+}
+
 /* ============================================================
    Badges (Cui Nameplate & Witness Notice)
    ============================================================ */
