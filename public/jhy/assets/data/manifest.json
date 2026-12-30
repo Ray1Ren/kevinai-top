@@ -1,5 +1,5 @@
 {
-  "version": "2.22.18-24fps-8bit",
+  "version": "2.22.19-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -226,7 +226,7 @@
       "duration": 169.042
     },
     "s01_dusk_to_dawn.mp4": {
-      "bytes": 30513832,
+      "bytes": 34863103,
       "duration": 113.333
     },
     "s02_AC.mp4": {

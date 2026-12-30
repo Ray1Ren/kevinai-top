@@ -650,6 +650,10 @@ export class MediaEngine {
     prevVideo.classList.remove("is-active");
     prevVideo.classList.add("is-standby");
     prevVideo.pause();
+    // The outgoing slot may have started buffering while the next frame was loading.
+    // Its queued pause event will no longer own the indicator after the swap.
+    clearTimeout(this._bufTimer);
+    this.bufferEl.classList.add("is-hidden");
     this.activeIdx = nextIdx;
     this.currentFile = file;
     this.rate = rate;

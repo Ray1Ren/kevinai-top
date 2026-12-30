@@ -3,7 +3,7 @@
  */
 
 import { STORYLINE_TABS } from "./story.js?v=pen16";
-import { assetUrl } from "./media.js?v=voyage15";
+import { assetUrl } from "./media.js?v=swap18";
 
 function fmtTime(sec) {
   const s = Math.max(0, Math.floor(sec || 0));

@@ -10,8 +10,8 @@ import {
   getVoyagePlan,
   applyManifestOffsets,
 } from "./story.js?v=pen16";
-import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=voyage15";
-import { UIController } from "./ui.js?v=pen16";
+import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=swap18";
+import { UIController } from "./ui.js?v=swap18";
 
 const SOUND_KEY = "jhy_prologue_sound";
 const SAVE_KEY = "jhy_prologue_v2_save";
