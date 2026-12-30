@@ -3,7 +3,7 @@
  */
 
 import { STORYLINE_TABS } from "./story.js?v=20261230f";
-import { assetUrl } from "./media.js?v=20261230f";
+import { assetUrl } from "./media.js?v=ui145a";
 
 function fmtTime(sec) {
   const s = Math.max(0, Math.floor(sec || 0));
@@ -48,34 +48,63 @@ export class UIController {
     this.els.lyricLayer.classList.add("is-hidden");
     this.els.badgeLayer.innerHTML = "";
 
-    const startLabel = ready ? (hasProgress ? "继续试玩" : "开始试玩") : "载入画卷…";
-    this.els.homeLayer.innerHTML = `
+    const startLabel = ready ? (hasProgress ? "继续入戏" : "入席") : "载入中";
+    const home = this.els.homeLayer;
+    home.innerHTML = `
       <div class="home-top">
-        <div class="home-brand">
-          <img class="home-title-img" src="${assetUrl("ui/title_logo.webp")}" alt="镜花缘" />
-          <div class="home-subtitle">序章　·　洛城春宴 · 端门骤雨</div>
-        </div>
-        <div class="home-tools">
-          <button type="button" class="home-tool-btn" data-act="storyline">故事线</button>
-          <button type="button" class="home-tool-btn" data-act="sound">${muted ? "声音：关" : "声音：开"}</button>
+        <img class="home-title-img" src="${assetUrl("ui/title_logo.webp")}" alt="镜花缘" />
+        <div class="home-nav">
+          <button type="button" class="home-link" data-act="storyline">故事线</button>
+          <button type="button" class="home-link" data-act="sound"><span></span></button>
+          <input class="home-volume" type="range" min="0" max="100" aria-label="首页配乐音量" />
         </div>
       </div>
       <div class="home-bottom">
-        <div class="home-tagline">十一年寒窗一朝探花，半日春风半世苍茫</div>
+        <details class="home-chapters">
+          <summary>选择场次</summary>
+          <div class="chapter-list">${STORYLINE_TABS.map(t =>
+            `<button type="button" data-scene="${t.id}">${t.label}</button>`).join("")}</div>
+        </details>
         <div class="home-cta-group">
+          <div class="home-subtitle">序章 · 洛城春宴</div>
           <button type="button" class="home-start-btn" data-act="start" ${ready ? "" : "disabled"}>${startLabel}</button>
-          <div class="home-secondary-links">
-            ${hasProgress ? '<button type="button" class="home-link-btn" data-act="restart">从头开始</button>' : ""}
-          </div>
+          ${hasProgress ? '<button type="button" class="home-restart" data-act="restart">从头开始</button>' : ""}
         </div>
-      </div>
-    `;
+      </div>`;
+    const picker = home.querySelector("details");
+    home.onclick = (event) => {
+      const scene = event.target.closest("[data-scene]")?.dataset.scene;
+      if (!event.target.closest("summary")) picker.open = false;
+      if (scene) {
+        this.storyTab = scene;
+        this.cb.onOpenStoryline();
+      }
+    };
+    home.onkeydown = (event) => {
+      if (event.key === "Escape" && picker.open) {
+        picker.open = false;
+        picker.querySelector("summary").focus();
+      }
+    };
+    home.querySelector(".home-volume").oninput = (e) => this.cb.onHomeVolume(Number(e.target.value) / 100);
+    home.querySelector('[data-act="start"]').onclick = () => this.cb.onStart();
+    home.querySelector('[data-act="storyline"]').onclick = () => {
+      this.storyTab = "";
+      this.cb.onOpenStoryline();
+    };
+    home.querySelector('[data-act="sound"]').onclick = () => this.cb.onToggleMute();
+    home.querySelector('[data-act="restart"]')?.addEventListener("click", () => this.cb.onRestart());
+    this.updateHomeSound(false, muted, 1);
+  }
 
-    this.els.homeLayer.querySelector('[data-act="start"]').addEventListener("click", () => this.cb.onStart());
-    this.els.homeLayer.querySelector('[data-act="storyline"]').addEventListener("click", () => this.cb.onOpenStoryline());
-    this.els.homeLayer.querySelector('[data-act="sound"]').addEventListener("click", () => this.cb.onToggleMute());
-    const restartBtn = this.els.homeLayer.querySelector('[data-act="restart"]');
-    if (restartBtn) restartBtn.addEventListener("click", () => this.cb.onRestart());
+  updateHomeSound(playing, muted, level) {
+    const button = this.els.homeLayer.querySelector('[data-act="sound"]');
+    if (!button) return;
+    button.setAttribute("aria-pressed", String(playing));
+    button.querySelector("span").textContent = playing ? "关闭声音" : "开启声音";
+    const control = this.els.homeLayer.querySelector(".home-volume");
+    control.value = Math.round(level * 100);
+    control.classList.toggle("muted", muted);
   }
 
   hideHome() {
@@ -151,16 +180,18 @@ export class UIController {
     this.hideHUDPlayback();
     this.els.choiceLayer.classList.remove("is-hidden");
     const hasTimer = question.limit > 0;
+    this.els.choiceLayer.classList.toggle("is-timed", hasTimer);
+    this.els.choiceLayer.style.setProperty("--letters", Math.max(...question.options.map(o => [...o.label].length)));
     this.els.choiceLayer.innerHTML = `
       ${hasTimer ? `
         <div class="choice-timer-wrap">
           <div class="choice-timer-track"><div class="choice-timer-fill" id="choice-timer-fill"></div></div>
-          <div class="choice-timer-sec" id="choice-timer-sec">${Math.ceil(question.limit)}</div>
+          <div class="choice-timer-sec">剩余<strong id="choice-timer-sec">${Math.ceil(question.limit)}</strong>秒</div>
         </div>` : ""}
       <div class="choice-question">${question.title}</div>
       <div class="choice-options">
         ${question.options.map((opt, idx) => `
-          <button type="button" class="choice-btn" data-choice-idx="${idx}">${opt.label}</button>
+          <button type="button" class="choice-btn" data-choice-idx="${idx}"><span>${opt.label}</span></button>
         `).join("")}
       </div>
     `;
@@ -180,8 +211,24 @@ export class UIController {
   updateChoiceTimer(remaining, limit) {
     if (!this._choiceEls || !this._choiceEls.fill || limit <= 0) return;
     const ratio = Math.max(0, Math.min(1, remaining / limit));
+    const urgency = Math.min(1, Math.max(0, (3.5 - remaining) / 1.5));
+    this.els.choiceLayer.style.setProperty("--heat", urgency.toFixed(2));
     this._choiceEls.fill.style.transform = `scaleX(${ratio.toFixed(4)})`;
     this._choiceEls.sec.textContent = String(Math.max(0, Math.ceil(remaining)));
+  }
+
+  flashChoice(index) {
+    const btn = this.els.choiceLayer.querySelector('[data-choice-idx="' + index + '"]');
+    if (!btn || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const flash = btn.cloneNode(true);
+    const r = btn.getBoundingClientRect();
+    flash.removeAttribute("data-choice-idx");
+    flash.inert = true;
+    flash.classList.add("choice-flash");
+    Object.assign(flash.style, {top: r.top + "px", left: r.left + "px", width: r.width + "px",
+      height: r.height + "px", fontSize: getComputedStyle(btn).fontSize});
+    document.body.append(flash);
+    setTimeout(() => flash.remove(), 185);
   }
 
   hideChoice() {
@@ -616,64 +663,164 @@ export class UIController {
 
   /* ================= Storyline Modal ================= */
   openStoryline(currentNode, onJump, onClose) {
-    this.els.storylineLayer.classList.remove("is-hidden");
-    const activeTab = STORYLINE_TABS.find((t) => t.id === this.storyTab) || STORYLINE_TABS[0];
-
-    this.els.storylineLayer.innerHTML = `
-      <div class="storyline-header">
-        <div class="storyline-tabs">
-          ${STORYLINE_TABS.map((t) => `
-            <button type="button" class="storyline-tab ${t.id === activeTab.id ? "is-active" : ""}" data-tab="${t.id}">${t.label}</button>
-          `).join("")}
+    const layer = this.els.storylineLayer;
+    const { screen, answers, time, saved } = this.storyContext;
+    const fromHome = screen === "home";
+    const node = fromHome ? saved : currentNode;
+    const tabs = STORYLINE_TABS;
+    const live = tabs.find(t => t.cards.some(c => c.jump.node === node)) ||
+      tabs.find(t => t.cards.some(c => c.options?.some(o => o.jump.node === node))) || tabs[0];
+    if (layer.classList.contains("is-hidden")) {
+      this.storyTrigger = document.activeElement;
+      if (!fromHome || !this.storyTab) this.storyTab = screen === "ending" ? tabs[0].id : live.id;
+      this.els.homeLayer.inert = this.els.filmBox.inert = true;
+    }
+    layer.classList.remove("is-hidden");
+    const tab = tabs.find(t => t.id === this.storyTab) || tabs[0];
+    const offset = tabs.slice(0, tabs.indexOf(tab)).reduce((n,t) => n + t.cards.length, 0);
+    let here = -1;
+    // These keys describe the choice itself. Earlier answers inside a jump
+    // are just a preset for replay and can differ from this player's route.
+    const decision = { s01q1: "S01-Q1", s01q2: "S01-Q2", s01q3: "S01-Q3",
+      s02q1: "S02-Q1", s02q2: "S02-Q2", wall: "S02-L1", s02q2b: "S02-Q2b",
+      s02q2c: "S02-Q2c", s02q3: "S02-Q3", release: "S01-Q3" };
+    const endNodes = ["s02_AC", "s02_sign", "s02_cage", "s02_gripF", "s02_cakeK_CN", "s02_CA", "s02_CB", "s02_seal_chain"];
+    const still = (n) => `<span class="route-frame"><span class="route-still" style="background-position:${n % 5 * 25}% ${Math.floor(n / 5) * 25}%"></span></span>`;
+    tab.cards.forEach((card,i) => {
+      if ((card.jump.node === node && (card.jump.start || 0) <= (fromHome ? 0 : time)) ||
+          card.options?.some(o => o.jump.node === node)) here = i;
+    });
+    const waves = [-.16, .12, -.10, .16, -.08, .10];
+    const dots = tab.cards.map((card,i) => {
+      const options = card.options || [];
+      const dy = options.length ? 0 : waves[i % waves.length] * 42;
+      const key = decision[card.id];
+      const marked = options.findIndex(opt => key && answers[key] != null &&
+        (card.id === "release" ? Boolean(opt.ending) === (answers[key] === 0) : answers[key] === opt.jump.answers[key]));
+      const art = i + offset;
+      return `
+        <div class="story-step" style="--dy:${dy}%">
+          <button type="button" class="story-card${i === here ? " is-current" : ""}" data-jump-card="${i}"
+                  title="${card.note || card.title}" aria-label="前往${card.title}，${card.note || ""}">
+            ${still(art)}
+            <span class="story-card-title">${card.title}</span>
+          </button>
+          ${options.length ? `<div class="story-sub-list${options.some(o=>o.ending) ? " has-end" : ""}">
+            ${options.map((opt,k) => `
+              <button type="button" class="story-opt-btn${opt.ending ? " is-dead" : ""}"
+                      aria-current="${k === marked}" data-jump-opt="${i}:${k}">
+                <span>${opt.label}</span>${opt.ending ? `<span class="story-end-tag">
+                  ${still(17 + endNodes.indexOf(opt.jump.node))}<span class="story-card-title">${opt.ending}</span>
+                </span>` : ""}
+              </button>`).join("")}
+          </div>` : ""}
+        </div>`;
+    }).join("");
+    layer.innerHTML = `
+      <header class="storyline-header">
+        <button type="button" class="storyline-close" data-act="close" aria-label="返回">←</button>
+        <h2>故事线 · 序章</h2>
+        <div class="storyline-tabs">${tabs.map(t => `
+          <button type="button" class="storyline-tab" aria-pressed="${t === tab}" data-tab="${t.id}">${t.label}</button>`).join("")}
         </div>
-        <button type="button" class="storyline-close" data-act="close">关闭</button>
+      </header>
+      <div class="storyline-grid" tabindex="0" aria-label="故事路线">
+        <div class="story-scroll"><svg class="story-wire" aria-hidden="true"></svg>${dots}</div>
       </div>
-      <div class="storyline-grid">
-        ${activeTab.cards.map((card, cIdx) => `
-          <div class="story-card ${card.jump.node === currentNode ? "is-current" : ""}">
-            <div class="story-card-head">
-              <div class="story-card-title">${card.title}</div>
-              <button type="button" class="story-jump-btn" data-jump-card="${cIdx}">前往</button>
-            </div>
-            ${card.note ? `<div class="story-card-note">${card.note}</div>` : ""}
-            ${card.options ? `
-              <div class="story-sub-list">
-                ${card.options.map((opt, oIdx) => `
-                  <button type="button" class="story-opt-btn ${opt.ending ? "is-dead" : ""}" data-jump-opt="${cIdx}:${oIdx}">
-                    <span>${opt.label}</span>
-                    ${opt.ending ? `<span class="story-end-tag">${opt.ending}</span>` : ""}
-                  </button>
-                `).join("")}
-              </div>` : ""}
-          </div>
-        `).join("")}
-      </div>
-    `;
-
-    this.els.storylineLayer.querySelectorAll("[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.storyTab = btn.getAttribute("data-tab");
+      <footer class="storyline-footer">
+        <button type="button" data-pan="-1" aria-label="向前看">←</button>
+        <button type="button" data-pan="1" aria-label="向后看">→</button>
+        <button type="button" class="route-continue" data-act="resume">${fromHome && !saved ? "入席" : screen === "ending" ? "返回结局" : "继续游戏"}</button>
+      </footer>`;
+    const grid = layer.querySelector(".storyline-grid");
+    const track = layer.querySelector(".story-scroll");
+    const pan = (dir) => grid.scrollBy({left: dir * grid.clientWidth * .75, behavior:
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+    const syncEnds = () => {
+      const room = grid.scrollWidth - grid.clientWidth;
+      layer.querySelectorAll("[data-pan]").forEach(b => {
+        b.hidden = room < 2;
+        b.disabled = b.dataset.pan === "-1" ? grid.scrollLeft < 2 : grid.scrollLeft >= room - 2;
+      });
+    };
+    grid.onscroll = syncEnds;
+    grid.onwheel = e => {
+      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY) || grid.scrollWidth <= grid.clientWidth) return;
+      e.preventDefault();
+      grid.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 22 : 1);
+    };
+    this.mapObserver?.disconnect();
+    this.mapObserver = new ResizeObserver(() => { this.connectRoutes(track); syncEnds(); });
+    this.mapObserver.observe(track);
+    this.mapObserver.observe(grid);
+    layer.onclick = (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const { tab: newTab, jumpCard, jumpOpt, act, pan: direction } = button.dataset;
+      if (newTab) {
+        this.storyTab = newTab;
         this.openStoryline(currentNode, onJump, onClose);
-      });
+        layer.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      } else if (jumpCard != null) onJump(tab.cards[Number(jumpCard)].jump);
+      else if (jumpOpt != null) {
+        const [i,k] = jumpOpt.split(":").map(Number);
+        onJump(tab.cards[i].options[k].jump);
+      } else if (direction) pan(Number(direction));
+      else if (act === "resume" && fromHome) { onClose(); this.cb.onStart(); }
+      else onClose();
+    };
+    layer.onkeydown = (event) => {
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        pan(event.key === "ArrowRight" ? 1 : -1);
+      }
+    };
+    const current = layer.querySelector(".is-current");
+    if (current) grid.scrollLeft = current.parentElement.offsetLeft - grid.clientWidth * .18;
+    grid.focus({ preventScroll: true });
+    syncEnds();
+  }
+
+  connectRoutes(track) {
+    const svg = track.querySelector("svg");
+    const origin = track.getBoundingClientRect();
+    const position = (element, end) => {
+      const r = element.getBoundingClientRect();
+      return [(end ? r.right : r.left) - origin.x, r.top - origin.y + r.height / 2];
+    };
+    const paths = [];
+    const link = (a,b,style) => {
+      const [x,y] = position(a,true), [u,v] = position(b,false);
+      const dx = (u-x) * .54;
+      paths.push(`<path class="${style}" d="M${x} ${y} C${x+dx} ${y} ${u-dx} ${v} ${u} ${v}"/>`);
+    };
+    const steps = [...track.querySelectorAll(".story-step")];
+    steps.forEach((step,i) => {
+      const frame = step.querySelector(".route-frame");
+      const next = steps[i+1]?.querySelector(".route-frame");
+      const options = step.querySelectorAll("[data-jump-opt]");
+      if (next && !options.length) link(frame,next,"lit");
+      for (const btn of options) {
+        const dead = btn.classList.contains("is-dead");
+        const style = dead ? "spur" : btn.ariaCurrent === "true" ? "lit" : "";
+        link(frame,btn,style);
+        const spur = btn.querySelector(".story-end-tag .route-frame");
+        if (spur?.offsetWidth) link(btn,spur,"spur");
+        if (!dead && next) link(btn,next,style);
+      }
     });
-    this.els.storylineLayer.querySelector('[data-act="close"]').addEventListener("click", () => onClose());
-    this.els.storylineLayer.querySelectorAll("[data-jump-card]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const card = activeTab.cards[Number(btn.getAttribute("data-jump-card"))];
-        onJump(card.jump);
-      });
-    });
-    this.els.storylineLayer.querySelectorAll("[data-jump-opt]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const [ci, oi] = btn.getAttribute("data-jump-opt").split(":").map(Number);
-        const opt = activeTab.cards[ci].options[oi];
-        onJump(opt.jump);
-      });
-    });
+    svg.innerHTML = paths.join("");
   }
 
   closeStoryline() {
-    this.els.storylineLayer.classList.add("is-hidden");
-    this.els.storylineLayer.innerHTML = "";
+    this.mapObserver?.disconnect();
+    const layer = this.els.storylineLayer;
+    layer.classList.add("is-hidden");
+    layer.innerHTML = "";
+    layer.onclick = layer.onkeydown = null;
+    this.els.homeLayer.inert = this.els.filmBox.inert = false;
+    this.storyTrigger?.focus?.({preventScroll:true});
+    this.storyTrigger = null;
+    this.storyTab = "";
   }
 }

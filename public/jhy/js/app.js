@@ -10,9 +10,10 @@ import {
   getVoyagePlan,
   applyManifestOffsets,
 } from "./story.js?v=20261230f";
-import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=20261230f";
-import { UIController } from "./ui.js?v=20261230f";
+import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=ui145a";
+import { UIController } from "./ui.js?v=ui145a";
 
+const SOUND_KEY = "jhy_prologue_sound";
 const SAVE_KEY = "jhy_prologue_v2_save";
 
 function findLine(rows, t) {
@@ -84,6 +85,7 @@ class PrologueApp {
       onRestart: () => this.startNewRun(),
       onOpenStoryline: () => this.openStoryline(),
       onToggleMute: () => this.toggleMute(),
+      onHomeVolume: (level) => this.changeHomeLevel(level),
       onTogglePlay: () => this.togglePlay(),
       onSetSpeed: (sp) => this.setSpeed(sp),
       onSeekRatio: (r, scrubbing) => this.seekByRatio(r, scrubbing),
@@ -120,6 +122,12 @@ class PrologueApp {
     this.intertitleTimer = null;
 
     this.loadSaved();
+    try {
+      const prefs = JSON.parse(localStorage.getItem(SOUND_KEY));
+      this.muted = prefs?.muted === true;
+      if (Number.isFinite(prefs?.level) && prefs.level >= 0 && prefs.level <= 1) this.media.audio.setHomeLevel(prefs.level);
+    } catch (_) {}
+    this.media.setMuted(this.muted);
     this.bindEvents();
     this.resizeStage();
     this.exposeInspectionSnapshot();
@@ -130,7 +138,7 @@ class PrologueApp {
 
     // Start ambient home video cleanly
     this.els.homeVideo.addEventListener("playing", () => this.els.homeVideo.classList.add("is-live"), { once: true });
-    this.els.homeVideo.play().catch(() => {});
+    this.syncHome();
 
     // Preload opening video before enabling Start button
     const [subs, lyr, mani] = await Promise.all([
@@ -163,7 +171,10 @@ class PrologueApp {
 
     this.bootReady = true;
     if (this.screen === "home") {
-      this.ui.renderHome({ hasProgress: Boolean(this.savedState), muted: this.muted, ready: true });
+      const start = this.els.homeLayer.querySelector('[data-act="start"]');
+      start.disabled = false;
+      start.textContent = this.savedState ? "继续入戏" : "入席";
+      this.updateSoundButton();
     }
 
     this.media.onEnded = (epoch) => this.handleMediaEnded(epoch);
@@ -192,6 +203,23 @@ class PrologueApp {
   }
 
   bindEvents() {
+    this.stillHome = matchMedia("(prefers-reduced-motion: reduce)");
+    this.stillHome.addEventListener("change", () => this.syncHome());
+    document.addEventListener("visibilitychange", () => this.syncHome());
+    document.addEventListener("freeze", () => { this.frozen = true; this.syncHome(); });
+    document.addEventListener("resume", () => { this.frozen = false; this.syncHome(); });
+    document.addEventListener("WeixinJSBridgeReady", () => this.syncHome());
+    window.addEventListener("pagehide", () => { this.pageHidden = true; this.syncHome(); });
+    window.addEventListener("pageshow", () => { this.pageHidden = false; this.syncHome(); });
+    const unlockHome = (event) => {
+      if (this.screen !== "home" || this.muted || this.media.audio.homeAudible) return;
+      if (event.target.closest?.('[data-act="sound"],[data-act="start"],[data-act="restart"],[data-jump-card],[data-jump-opt]')) return;
+      this.syncHome();
+    };
+    for (const event of ["pointerup", "click", "keydown"]) {
+      document.addEventListener(event, unlockHome, true);
+    }
+
     window.addEventListener("resize", () => this.resizeStage());
 
     this.els.filmBox.addEventListener("pointermove", () => {
@@ -231,6 +259,16 @@ class PrologueApp {
       }
 
       if (this.activeChoice) {
+        if (e.repeat && ["1", "2", "3", "Enter", " "].includes(e.key)) { e.preventDefault(); return; }
+        const buttons = [...this.els.choiceLayer.querySelectorAll(".choice-btn")];
+        const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (dir && buttons.length) {
+          e.preventDefault();
+          const current = buttons.indexOf(document.activeElement);
+          const index = current < 0 ? (dir > 0 ? 0 : buttons.length - 1) : (current + dir + buttons.length) % buttons.length;
+          buttons[index].focus({ preventScroll: true });
+          return;
+        }
         const idx = ["1", "2", "3"].indexOf(e.key);
         if (idx >= 0 && idx < this.activeChoice.options.length) {
           this.chooseOption(idx);
@@ -306,20 +344,62 @@ class PrologueApp {
     this.ui.setLyric(null);
     this.ui.setBadge("");
     this.ui.renderHome({ hasProgress: Boolean(this.savedState), muted: this.muted, ready: this.bootReady });
-    this.els.homeVideo.play().catch(() => {});
+    this.syncHome();
+  }
+
+  saveSound() {
+    try {
+      localStorage.setItem(SOUND_KEY, JSON.stringify({ muted: this.muted, level: this.media.audio.homeLevel }));
+    } catch (_) {}
+  }
+
+  updateSoundButton() {
+    const audio = this.media.audio;
+    this.ui.updateHomeSound(audio.homeAudible, this.muted, audio.homeLevel);
+  }
+
+  syncHome() {
+    const video = this.els.homeVideo;
+    const audio = this.media.audio;
+    const home = this.screen === "home";
+    const live = home && !document.hidden && !this.pageHidden && !this.frozen;
+    if (!live || this.storylineOpen || this.stillHome.matches) {
+      video.pause();
+    } else if (video.paused) {
+      video.play().catch(() => {});
+    }
+    if (!live || this.muted || !audio.homeLevel) {
+      audio.stopHomeBgm(home);
+    } else {
+      audio.startHomeBgm(mediaUrl("home_bgm.m4a")).then(() => this.updateSoundButton()).catch(() => this.updateSoundButton());
+      if (audio.ctx && !this.homeContext) {
+        this.homeContext = audio.ctx;
+        this.homeContext.addEventListener("statechange", () => this.updateSoundButton());
+      }
+    }
+    this.updateSoundButton();
+  }
+
+  changeHomeLevel(level) {
+    this.media.audio.setHomeLevel(level);
+    if (level > 0 && this.muted) {
+      this.muted = false;
+      this.media.setMuted(false);
+    }
+    this.saveSound();
+    this.syncHome();
   }
 
   toggleMute() {
-    this.media.unlockFromGesture();
-    this.muted = !this.muted;
+    const home = this.screen === "home";
+    // A blocked first visit and a muted preference both need one click to play.
+    this.muted = home ? this.media.audio.homeAudible : !this.muted;
+    if (home && !this.muted && !this.media.audio.homeLevel) this.media.audio.setHomeLevel(1);
+    if (!this.muted) this.media.unlockFromGesture();
     this.media.setMuted(this.muted);
-    if (this.screen === "home") {
-      this.ui.renderHome({ hasProgress: Boolean(this.savedState), muted: this.muted, ready: this.bootReady });
-      if (!this.muted) this.media.audio.startHomeBgm(mediaUrl("home_bgm.m4a"));
-      else this.media.audio.stopHomeBgm();
-    } else if (this.screen === "playing") {
-      this.refreshHUD();
-    }
+    this.saveSound();
+    if (home) this.syncHome();
+    else if (this.screen === "playing") this.refreshHUD();
   }
 
   togglePlay() {
@@ -403,6 +483,7 @@ class PrologueApp {
     this.wallReleasedProgress = 0;
     this.voyagePlan = null;
 
+    this.els.homeVideo.pause();
     this.ui.hideHome();
     this.ui.hideEnding();
     this.ui.hideIntertitle();
@@ -524,6 +605,7 @@ class PrologueApp {
       nextNode = resolveTarget(q.options[idx].next);
     }
     if (!nextNode) return;
+    this.ui.flashChoice(idx);
     this.activeChoice = null;
     this.inWaitLoop = false;
     this.ui.hideChoice();
@@ -767,6 +849,8 @@ class PrologueApp {
   openStoryline() {
     this.media.unlockFromGesture();
     this.storylineOpen = true;
+    if (this.screen === "home") this.syncHome();
+    this.ui.storyContext = { screen: this.screen, answers: this.answers, time: this.media.now, saved: this.savedState?.nodeId };
     this.wasPausedBeforeModal = this.paused;
     if (this.screen === "playing" && !this.paused) {
       this.media.pause();
@@ -789,6 +873,7 @@ class PrologueApp {
     if (!this.storylineOpen) return;
     this.storylineOpen = false;
     this.ui.closeStoryline();
+    if (this.screen === "home") this.syncHome();
     if (this.screen === "playing" && !this.wasPausedBeforeModal && !this.activeQTE?.duration) {
       this.media.resume();
     }

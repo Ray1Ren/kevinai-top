@@ -7,7 +7,8 @@
   <meta name="theme-color" content="#040b0e" />
   <title>镜花缘 · 序章</title>
   <link rel="icon" type="image/png" href="./assets/ui/favicon.png" />
-  <link rel="stylesheet" href="./css/app.css?v=20261230g" />
+  <link rel="stylesheet" href="./css/brush.css?v=ui145a" />
+  <link rel="stylesheet" href="./css/app.css?v=ui145a" />
   <script src="./config.js?v=20261230h"></script>
 </head>
 <body>
@@ -25,7 +26,7 @@
         <!-- Home animated backdrop -->
         <div id="home-backdrop" class="home-backdrop">
           <img id="home-poster" class="home-poster" src="./assets/ui/home_poster.webp" alt="" />
-          <video id="home-video" class="home-video" src="./assets/media/home_loop.mp4" poster="./assets/ui/home_poster.webp" autoplay muted loop playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
+          <video id="home-video" class="home-video" src="./assets/media/home_loop.mp4" poster="./assets/ui/home_poster.webp" muted loop playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5" disablepictureinpicture preload="auto"></video>
         </div>
 
         <!-- Intertitle card (e.g., 两个多月后 · 初夏) -->
@@ -56,9 +57,6 @@
         <!-- Ending / verdict card layer -->
         <div id="ending-layer" class="ending-layer is-hidden"></div>
 
-        <!-- Storyline modal -->
-        <div id="storyline-layer" class="storyline-layer is-hidden"></div>
-
         <!-- Gentle loading / buffering dot -->
         <div id="buffer-indicator" class="buffer-indicator is-hidden" aria-live="polite">
           <span class="buffer-dot"></span><span>画卷舒展中…</span>
@@ -68,21 +66,12 @@
         <div id="toast-bar" class="toast-bar is-hidden" role="status" aria-live="polite"></div>
       </div>
 
+      <section id="storyline-layer" class="storyline-layer is-hidden" role="dialog" aria-modal="true" aria-label="故事线"></section>
       <!-- Home screen layer (matches 16:9 frame on desktop/landscape, uses full safe viewport on mobile portrait) -->
       <div id="home-layer" class="home-layer"></div>
     </div>
   </div>
 
-  <script>
-    document.addEventListener("WeixinJSBridgeReady", function () {
-      var v = document.getElementById("home-video");
-      if (v && v.paused) {
-        v.muted = true;
-        var p = v.play();
-        if (p && p.catch) p.catch(function () {});
-      }
-    }, false);
-  </script>
-  <script type="module" src="./js/app.js?v=20261230f"></script>
+  <script type="module" src="./js/app.js?v=ui145a"></script>
 </body>
 </html>

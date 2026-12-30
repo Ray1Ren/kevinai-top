@@ -168,7 +168,9 @@ export class WebAudioHelper {
     this.oneShotSource = null;
     this.homeSource = null;
     this.homeGain = null;
-    this.homePlaying = false;
+    this.homeLevel = 1;
+    this.homeOffset = 0;
+    this.homeLoading = null;
     this.voyageActive = new Map(); // slotKey -> { source, gain, start, end }
   }
 
@@ -224,41 +226,85 @@ export class WebAudioHelper {
     const g = this.muted ? 0 : this.volume;
     const now = this.ctx ? this.ctx.currentTime : 0;
     if (this.loopGain && this.ctx) this.loopGain.gain.setTargetAtTime(g, now, 0.02);
-    if (this.homeGain && this.ctx) this.homeGain.gain.setTargetAtTime(g, now, 0.03);
+    if (this.homeGain && this.ctx) this.homeGain.gain.setTargetAtTime(g * this.homeLevel, now, 0.03);
     for (const item of this.voyageActive.values()) {
       if (item.gain && this.ctx) item.gain.gain.setTargetAtTime(g, now, 0.02);
     }
   }
 
+  // The authorized AAC already carries the score's -8.2 dB gain and a 400 ms
+  // tail fade. Blend in the native repeat point once per decoded buffer.
+  prepareHomeLoop(buf) {
+    const rate = buf.sampleRate;
+    const end = Math.min(buf.length, Math.round(152.528 * rate));
+    const from = Math.round(15.642857142857142 * rate);
+    const fade = Math.round(0.4 * rate);
+    if (end < from + 2 * fade) return [0, buf.duration];
+    if (this.homeBuffer !== buf) {
+      for (let n = 0; n < buf.numberOfChannels; n++) {
+        const samples = buf.getChannelData(n);
+        for (let i = 0; i < fade; i++) {
+          samples[end - fade + i] += samples[from + i] * (i / fade);
+        }
+      }
+      this.homeBuffer = buf;
+    }
+    return [(from + fade) / rate, end / rate];
+  }
+
+  get homeAudible() {
+    return Boolean(this.homeSource && this.ctx?.state === "running" && !this.muted && this.homeLevel > 0);
+  }
+
+  setHomeLevel(level) {
+    this.homeLevel = level;
+    if (this.homeGain) {
+      this.homeGain.gain.setTargetAtTime(this.muted ? 0 : level * this.volume, this.ctx.currentTime, 0.03);
+    }
+  }
+
   async startHomeBgm(url) {
-    this.homePlaying = true;
+    if (this.muted || !this.homeLevel || document.hidden) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
+    // A gesture still needs to resume a suspended context while decoding.
+    if (ctx.state === "interrupted") ctx.resume().catch(() => {});
+    if (this.homeSource || this.homeLoading) return;
+    const token = this.homeLoading = {};
     const buf = await this.loadBuffer(url);
-    if (!buf || !this.homePlaying) return;
-    this.stopHomeBgm(false);
-    this.homePlaying = true;
+    if (this.homeLoading !== token) return;
+    this.homeLoading = null;
+    if (!buf || document.hidden || this.muted || !this.homeLevel) return;
     const src = ctx.createBufferSource();
+    [src.loopStart, src.loopEnd] = this.prepareHomeLoop(buf);
     src.buffer = buf;
     src.loop = true;
     const gain = ctx.createGain();
-    gain.gain.value = this.muted ? 0 : this.volume;
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(this.volume * this.homeLevel, ctx.currentTime + 0.32);
     src.connect(gain);
     gain.connect(ctx.destination);
-    try {
-      src.start(0);
-      this.homeSource = src;
-      this.homeGain = gain;
-    } catch (_) {}
+    src.onended = () => { src.disconnect(); gain.disconnect(); };
+    this.homeStart = ctx.currentTime - this.homeOffset;
+    src.start(0, this.homeOffset);
+    this.homeSource = src;
+    this.homeGain = gain;
   }
 
-  stopHomeBgm(resetFlag = true) {
-    if (resetFlag) this.homePlaying = false;
-    if (this.homeSource) {
-      try { this.homeSource.stop(); } catch (_) {}
-      this.homeSource = null;
+  stopHomeBgm(remember = false) {
+    this.homeLoading = null;
+    const src = this.homeSource;
+    if (!remember) this.homeOffset = 0;
+    if (!src) return;
+    if (remember) {
+      const elapsed = Math.max(0, this.ctx.currentTime - this.homeStart);
+      this.homeOffset = elapsed < src.loopEnd ? elapsed :
+        src.loopStart + (elapsed - src.loopStart) % (src.loopEnd - src.loopStart);
     }
-    this.homeGain = null;
+    src.stop();
+    src.disconnect();
+    this.homeGain.disconnect();
+    this.homeSource = this.homeGain = null;
   }
 
   async startLoop(url) {
