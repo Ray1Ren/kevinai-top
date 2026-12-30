@@ -1,5 +1,5 @@
 {
-  "version": "2.22.25-24fps-8bit",
+  "version": "2.22.26-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -306,7 +306,7 @@
       "duration": 13.5
     },
     "s02_judge.mp4": {
-      "bytes": 1594455,
+      "bytes": 10432280,
       "duration": 6.875
     },
     "s02_pen.mp4": {
