@@ -598,7 +598,14 @@ export class MediaEngine {
     }
 
     const url = mediaUrl(file);
-    const useStandbyHit = this.standbyFile === file && Math.abs(this.standbyStart - start) < 0.05 && this.standby.readyState >= 2;
+    // On a slow first visit Start may be enabled before the first frame.
+    // Reuse the matching Range request instead of restarting it at byte zero.
+    const sb = this.standby;
+    const pendingOpening = !this.currentFile && start === 0 && this.standbyStart === 0 &&
+      !sb.error && sb.networkState === sb.NETWORK_LOADING && !this.preloader.has(url) &&
+      sb.src === new URL(url, document.baseURI).href;
+    const useStandbyHit = this.standbyFile === file && Math.abs(this.standbyStart - start) < 0.05 &&
+      (sb.readyState >= 2 || pendingOpening);
 
     // Always load incoming into standby slot (layout-visible at z-index 1 behind active slot at z-index 2!)
     const nextIdx = 1 - this.activeIdx;

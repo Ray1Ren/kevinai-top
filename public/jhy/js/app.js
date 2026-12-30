@@ -10,8 +10,8 @@ import {
   getVoyagePlan,
   applyManifestOffsets,
 } from "./story.js?v=coin22";
-import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=memory22";
-import { UIController } from "./ui.js?v=coin22";
+import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=cold25";
+import { UIController } from "./ui.js?v=cold25";
 
 const SOUND_KEY = "jhy_prologue_sound";
 const SAVE_KEY = "jhy_prologue_v2_save";
@@ -152,23 +152,28 @@ class PrologueApp {
     this.manifest = mani;
     applyManifestOffsets(mani);
 
-    const firstNode = this.savedState?.nodeId && NODES[this.savedState.nodeId] ? this.savedState.nodeId : "s01_act1_open";
-    const firstFile = NODES[firstNode].file;
-    this.media.preloader.setPinned([mediaUrl(firstFile)]);
-    this.media.preloader.prefetch([mediaUrl(firstFile)], true);
-    // Warm standby slot via Range 206 for fast startup while Blob finishes in background
-    this.media.warmStandby(firstFile, 0);
-    await Promise.race([
-      this.media.preloader.ensure(mediaUrl(firstFile)),
-      new Promise((resolve) => {
-        const check = () => {
-          if (this.media.standbyReady || this.media.preloader.has(mediaUrl(firstFile))) return resolve();
-          setTimeout(check, 60);
-        };
-        check();
-        setTimeout(resolve, 2500);
-      }),
-    ]);
+    // An early storyline choice already owns the video slots and prefetch list.
+    // Re-warming here would cancel the in-flight scene and request it again.
+    if (this.screen === "home") {
+      const firstNode = this.savedState?.nodeId && NODES[this.savedState.nodeId] ? this.savedState.nodeId : "s01_act1_open";
+      const firstFile = NODES[firstNode].file;
+      this.media.preloader.setPinned([mediaUrl(firstFile)]);
+      this.media.preloader.prefetch([mediaUrl(firstFile)], true);
+      // Warm standby slot via Range 206 for fast startup while Blob finishes in background
+      this.media.warmStandby(firstFile, 0);
+      await Promise.race([
+        this.media.preloader.ensure(mediaUrl(firstFile)),
+        new Promise((resolve) => {
+          const check = () => {
+            if (this.media.standbyReady || this.media.preloader.has(mediaUrl(firstFile)) ||
+                this.screen !== "home" || this.bootReady) return resolve();
+            setTimeout(check, 60);
+          };
+          check();
+          setTimeout(resolve, 2500);
+        }),
+      ]);
+    }
 
     this.bootReady = true;
     if (this.screen === "home") {
