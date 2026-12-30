@@ -9,9 +9,9 @@ import {
   computePrologueSettlement,
   getVoyagePlan,
   applyManifestOffsets,
-} from "./story.js?v=20261230e";
-import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=20261230e";
-import { UIController } from "./ui.js?v=20261230e";
+} from "./story.js?v=20261230f";
+import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=20261230f";
+import { UIController } from "./ui.js?v=20261230f";
 
 const SAVE_KEY = "jhy_prologue_v2_save";
 
@@ -551,7 +551,8 @@ class PrologueApp {
   }
 
   handleMediaEnded(epoch) {
-    if (epoch !== this.media.epoch || this.screen !== "playing") return;
+    // 倒计时可能已切到下个节点，旧视频仍在等新片首帧。此时结束的仍是上一段。
+    if (epoch !== this.media.epoch || this.media.transitioning || this.screen !== "playing") return;
     const node = NODES[this.nodeId];
     if (!node) return;
 
