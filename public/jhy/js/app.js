@@ -11,7 +11,7 @@ import {
   applyManifestOffsets,
 } from "./story.js?v=voyage15";
 import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=voyage15";
-import { UIController } from "./ui.js?v=voyage15";
+import { UIController } from "./ui.js?v=voyage15r1";
 
 const SOUND_KEY = "jhy_prologue_sound";
 const SAVE_KEY = "jhy_prologue_v2_save";

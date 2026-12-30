@@ -10,6 +10,21 @@ function fmtTime(sec) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
+// 只在通用开释卡沿用玩家走得到的选择。两张指定结局的子卡仍按原预设跳转。
+function releaseJump(jump, answers) {
+  const next = { ...jump.answers };
+  for (const key of ["S01-Q1", "S01-Q2", "S01-Q3"]) {
+    if ([0, 1, 2].includes(answers[key])) next[key] = answers[key];
+  }
+  const gate = answers["S02-Q1"];
+  if ([0, 1, 3].includes(gate)) next["S02-Q1"] = gate;
+  // 抗旨、画押、扑信、昏睡、踢饼均到不了面前，不能带入旧周目的吃面答案。
+  const reachedSoup = (gate == null || [0, 1, 3].includes(gate)) &&
+    ["S02-Q2", "S02-L1", "S02-Q2b"].every(k => answers[k] == null || answers[k] === next[k]);
+  if (reachedSoup && [0, 1].includes(answers["S02-Q2c"])) next["S02-Q2c"] = answers["S02-Q2c"];
+  return { ...jump, answers: next };
+}
+
 export class UIController {
   constructor(els, callbacks) {
     this.els = els;
@@ -593,7 +608,7 @@ export class UIController {
         <p class="ending-verdict">${spec.verdict}</p>
         <button type="button" class="ending-echo-bar" data-end="echo">
           <img class="ending-echo-avatar" src="${avatarSrc}" alt="" />
-          <span id="echo-label">聆听回响</span>
+          <span id="echo-label">${spec.echoAudio ? "聆听回响" : "查看回响"}</span>
         </button>
         <p class="ending-echo-quote" id="echo-quote"></p>
         <div class="ending-actions">
@@ -761,8 +776,10 @@ export class UIController {
         this.storyTab = newTab;
         this.openStoryline(currentNode, onJump, onClose);
         layer.querySelector('[aria-pressed=true]').focus({preventScroll:true});
-      } else if (jumpCard != null) onJump(tab.cards[Number(jumpCard)].jump);
-      else if (jumpOpt != null) {
+      } else if (jumpCard != null) {
+        const card = tab.cards[Number(jumpCard)];
+        onJump(card.id === "release" ? releaseJump(card.jump, answers) : card.jump);
+      } else if (jumpOpt != null) {
         const [i,k] = jumpOpt.split(":").map(Number);
         onJump(tab.cards[i].options[k].jump);
       } else if (direction) pan(Number(direction));
