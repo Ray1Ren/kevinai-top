@@ -2,7 +2,7 @@
  * 《镜花缘 · 序章》界面控制器
  */
 
-import { STORYLINE_TABS } from "./story.js?v=voyage15";
+import { STORYLINE_TABS } from "./story.js?v=pen16";
 import { assetUrl } from "./media.js?v=voyage15";
 
 function fmtTime(sec) {
@@ -196,6 +196,7 @@ export class UIController {
     this.els.choiceLayer.classList.remove("is-hidden");
     const hasTimer = question.limit > 0;
     this.els.choiceLayer.classList.toggle("is-timed", hasTimer);
+    this.els.choiceLayer.style.setProperty("--heat", "0");
     this.els.choiceLayer.style.setProperty("--letters", Math.max(...question.options.map(o => [...o.label].length)));
     this.els.choiceLayer.innerHTML = `
       ${hasTimer ? `

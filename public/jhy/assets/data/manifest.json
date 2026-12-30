@@ -1,5 +1,5 @@
 {
-  "version": "2.22.15-24fps-8bit",
+  "version": "2.22.16-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -322,7 +322,7 @@
       "duration": 115.832
     },
     "s02_resist.mp4": {
-      "bytes": 26995870,
+      "bytes": 27784731,
       "duration": 96.316
     },
     "s02_seal_chain.mp4": {

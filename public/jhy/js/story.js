@@ -79,15 +79,15 @@ export const QUESTIONS = {
     limit: 0,
     timeout: -1,
     options: [
-      { key: "A", label: "先扒两口，留命要紧", flag: "ATE", next: () => "s02_soupE_thought" },
-      { key: "B", label: "推开热碗，绝不低头", flag: "REFUSED", next: () => "s02_soupR_thought" },
+      { key: "A", label: "先扒两口，留命要紧", flag: "ATE", next: () => "s02_pen" },
+      { key: "B", label: "推开热碗，绝不低头", flag: "REFUSED", next: () => "s02_pen" },
     ],
   },
   "S02-Q3": {
     id: "S02-Q3",
-    title: "推官拿保官逼你写恩公，写不写？",
-    limit: 0,
-    timeout: -1,
+    title: "保官接回妻女，要写出救命恩人吗？",
+    limit: 8,
+    timeout: 2,
     options: [
       { key: "3A", label: "写吧，保官接妻女要紧", flag: "BETRAY", next: () => "s02_CA" },
       { key: "3B", label: "瞎编个假铺子先糊弄", flag: "FAKE", next: () => "s02_CB" },
@@ -495,7 +495,7 @@ export const NODES = {
     subKey: "s02_cakeE_chain",
     scene: 2,
     next: () => "s02_pushA",
-    lookahead: () => ["s02_pushA", "s02_soupE_thought", "s02_soupR_thought"],
+    lookahead: () => ["s02_pushA", "s02_pen"],
   },
   s02_pushA: {
     file: "s02_pushA.mp4",
@@ -504,9 +504,11 @@ export const NODES = {
     choiceAt: 7.5,
     choiceId: "S02-Q2c",
     loopFrom: 7.5,
-    lookahead: () => ["s02_soupE_thought", "s02_soupR_thought"],
+    lookahead: () => ["s02_pen", "s02_CA", "s02_CB", "s02_cc_release_chain"],
   },
   s02_soupE_thought: {
+    // 旧存档与故事线选项仍使用这两个编号，进入时转接写供。
+    soupAnswer: 0,
     file: "s02_soupE_thought.mp4",
     subKey: "s02_soupE_thought",
     scene: 2,
@@ -514,6 +516,7 @@ export const NODES = {
     lookahead: () => ["s02_pen", "s02_CA", "s02_CB", "s02_cc_release_chain"],
   },
   s02_soupR_thought: {
+    soupAnswer: 1,
     file: "s02_soupR_thought.mp4",
     subKey: "s02_soupR_thought",
     scene: 2,
@@ -527,7 +530,7 @@ export const NODES = {
     loop: true,
     unseekable: true,
     forceOneX: true,
-    choiceAt: 1.5,
+    choiceAt: 0.5, // 先让上题的点击结束，再显示写供倒计时。
     choiceId: "S02-Q3",
     lookahead: () => ["s02_CA", "s02_CB", "s02_cc_release_chain"],
   },

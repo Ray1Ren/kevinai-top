@@ -9,9 +9,9 @@ import {
   computePrologueSettlement,
   getVoyagePlan,
   applyManifestOffsets,
-} from "./story.js?v=voyage15";
+} from "./story.js?v=pen16";
 import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=voyage15";
-import { UIController } from "./ui.js?v=voyage15r1";
+import { UIController } from "./ui.js?v=pen16";
 
 const SOUND_KEY = "jhy_prologue_sound";
 const SAVE_KEY = "jhy_prologue_v2_save";
@@ -107,6 +107,7 @@ class PrologueApp {
 
     this.activeChoice = null; // question object
     this.choiceStartUptime = 0;
+    this.penPausedAt = null;
     this.gateLoopCount = 0;
     this.inWaitLoop = false;
 
@@ -211,6 +212,13 @@ class PrologueApp {
     document.addEventListener("WeixinJSBridgeReady", () => this.syncHome());
     window.addEventListener("pagehide", () => { this.pageHidden = true; this.syncHome(); });
     window.addEventListener("pageshow", () => { this.pageHidden = false; this.syncHome(); });
+    const syncPen = () => this.syncPenClock();
+    for (const type of ["visibilitychange", "freeze", "resume"]) document.addEventListener(type, syncPen);
+    for (const type of ["pagehide", "pageshow"]) window.addEventListener(type, syncPen);
+    for (const v of this.media.slots) {
+      v.addEventListener("pause", syncPen);
+      v.addEventListener("play", syncPen);
+    }
     const unlockHome = (event) => {
       if (this.screen !== "home" || this.muted || this.media.audio.homeAudible) return;
       if (event.target.closest?.('[data-act="sound"],[data-act="start"],[data-act="restart"],[data-jump-card],[data-jump-opt]')) return;
@@ -466,6 +474,12 @@ class PrologueApp {
   }
 
   async enterNode(nodeId, { start = 0, holdFrame = true, firstEntry = false } = {}) {
+    const soupAnswer = NODES[nodeId]?.soupAnswer;
+    if (soupAnswer !== undefined) {
+      this.answers["S02-Q2c"] = soupAnswer;
+      nodeId = "s02_pen";
+      start = 0;
+    }
     const node = NODES[nodeId];
     if (!node) return;
     clearTimeout(this.intertitleTimer);
@@ -570,6 +584,18 @@ class PrologueApp {
     return typeof dest === "string" ? { node: dest, start: 0 } : dest;
   }
 
+  // 写供按玩家看得见题面的真实时间计时，影片循环和倍速不改变期限。
+  syncPenClock() {
+    if (this.activeChoice?.id !== "S02-Q3") return;
+    const now = performance.now() / 1000;
+    if (document.hidden || this.pageHidden || this.frozen || this.storylineOpen || this.paused || this.media.paused) {
+      this.penPausedAt ??= now;
+    } else if (this.penPausedAt !== null) {
+      this.choiceStartUptime += now - this.penPausedAt;
+      this.penPausedAt = null;
+    }
+  }
+
   presentChoice(questionId) {
     if (this.activeChoice?.id === questionId) return;
     const q = QUESTIONS[questionId];
@@ -580,7 +606,14 @@ class PrologueApp {
     this.ui.setSubtitle("");
     this.refreshHUD(); // Removes Pause/Play & bottom playback strip immediately!
     this.ui.wakeHUD(true);
-    this.ui.showChoice(q, (idx) => this.chooseOption(idx));
+    this.ui.showChoice(q, (idx) => {
+      if (this.activeChoice === q) this.chooseOption(idx);
+    });
+    if (q.id === "S02-Q3") {
+      this.choiceStartUptime = performance.now() / 1000;
+      this.penPausedAt = null;
+      this.syncPenClock();
+    }
 
     // Aggressively prefetch all branch targets right now
     const resolveTarget = (t) => (typeof t === "function" ? t(this.answers) : t);
@@ -849,6 +882,7 @@ class PrologueApp {
   openStoryline() {
     this.media.unlockFromGesture();
     this.storylineOpen = true;
+    this.syncPenClock();
     if (this.screen === "home") this.syncHome();
     this.ui.storyContext = { screen: this.screen, answers: this.answers, time: this.media.now, saved: this.savedState?.nodeId };
     this.wasPausedBeforeModal = this.paused;
@@ -877,6 +911,7 @@ class PrologueApp {
     if (this.screen === "playing" && !this.wasPausedBeforeModal && !this.activeQTE?.duration) {
       this.media.resume();
     }
+    this.syncPenClock();
   }
 
   /* ================= Main RAF Loop ================= */
@@ -923,8 +958,12 @@ class PrologueApp {
       this.ui.setBadge("");
     }
 
-    // 3. Timed choice countdown (S02-Q1)
+    // 3. Timed choices: gate and written confession
     if (this.activeChoice && this.activeChoice.limit > 0) {
+      if (this.activeChoice.id === "S02-Q3") {
+        this.syncPenClock();
+        if (this.penPausedAt !== null) return;
+      }
       const elapsed = performance.now() / 1000 - this.choiceStartUptime;
       const rem = Math.max(0, this.activeChoice.limit - elapsed);
       this.ui.updateChoiceTimer(rem, this.activeChoice.limit);
@@ -934,7 +973,7 @@ class PrologueApp {
       }
     }
 
-    // 4. Mid-clip choice trigger (G @ 72.875s, BF @ 24.0s, pushA @ 7.5s, pen @ 1.5s)
+    // 4. Mid-clip choice trigger (G @ 72.875s, BF @ 24.0s, pushA @ 7.5s, pen @ 0.5s)
     if (node.choiceAt !== undefined && !this.activeChoice && !this.inWaitLoop && t >= node.choiceAt) {
       this.presentChoice(node.choiceId);
     }
