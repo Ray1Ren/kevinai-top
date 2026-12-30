@@ -1,5 +1,5 @@
 {
-  "version": "2.22.30-24fps-8bit",
+  "version": "2.22.31-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -218,7 +218,7 @@
       "duration": 5.0
     },
     "s01_act1_open.mp4": {
-      "bytes": 40749783,
+      "bytes": 40754144,
       "duration": 125.833
     },
     "s01_act2_feast.mp4": {
@@ -230,7 +230,7 @@
       "duration": 113.333
     },
     "s02_AC.mp4": {
-      "bytes": 6156924,
+      "bytes": 6187952,
       "duration": 25.667
     },
     "s02_CA.mp4": {
@@ -266,7 +266,7 @@
       "duration": 27.539
     },
     "s02_cc_release_chain.mp4": {
-      "bytes": 52150686,
+      "bytes": 52156147,
       "duration": 175.032
     },
     "s02_court_chain.mp4": {
