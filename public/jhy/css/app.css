@@ -193,8 +193,9 @@ html, body {
   transition: bottom 0.22s ease;
 }
 
+/* 控制条展开时，字幕底缘始终避开进度条和拖动手柄。 */
 .subtitle-layer.with-hud {
-  bottom: 13.5%;
+  bottom: max(13.5%, 76px);
 }
 
 .subtitle-text {
@@ -215,11 +216,6 @@ html, body {
 @media (hover: hover) and (pointer: fine) and (min-width: 641px) and (min-height: 450px) {
   .subtitle-text {
     font-size: clamp(18px, 2.73vw, 33px);
-  }
-
-  /* 小窗口展开控制条时，字幕留在进度条上方。 */
-  .subtitle-layer.with-hud {
-    bottom: max(13.5%, 76px);
   }
 }
 
