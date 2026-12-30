@@ -1,5 +1,5 @@
 {
-  "version": "2.22.29-24fps-8bit",
+  "version": "2.22.30-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -146,11 +146,11 @@
       "duration": 9.0
     },
     "s01_AS_D.mp4": {
-      "bytes": 23001788,
+      "bytes": 23046185,
       "duration": 89.958
     },
     "s01_B2.mp4": {
-      "bytes": 7934388,
+      "bytes": 8036271,
       "duration": 34.875
     },
     "s01_BF_wait.m4a": {
@@ -182,7 +182,7 @@
       "duration": 2.0
     },
     "s01_R_BF.mp4": {
-      "bytes": 14403722,
+      "bytes": 14428531,
       "duration": 54.5
     },
     "s01_SA.mp4": {
@@ -194,19 +194,19 @@
       "duration": 63.75
     },
     "s01_SC.mp4": {
-      "bytes": 22615164,
+      "bytes": 22648509,
       "duration": 73.542
     },
     "s01_TA_AT.mp4": {
-      "bytes": 14549856,
+      "bytes": 14560943,
       "duration": 41.75
     },
     "s01_TB_AT.mp4": {
-      "bytes": 12213558,
+      "bytes": 12224534,
       "duration": 44.333
     },
     "s01_TC_CT.mp4": {
-      "bytes": 15614073,
+      "bytes": 15625012,
       "duration": 58.333
     },
     "s01_WK_wait.m4a": {
@@ -218,11 +218,11 @@
       "duration": 5.0
     },
     "s01_act1_open.mp4": {
-      "bytes": 40735764,
+      "bytes": 40749783,
       "duration": 125.833
     },
     "s01_act2_feast.mp4": {
-      "bytes": 53856087,
+      "bytes": 53898252,
       "duration": 169.042
     },
     "s01_dusk_to_dawn.mp4": {
@@ -230,7 +230,7 @@
       "duration": 113.333
     },
     "s02_AC.mp4": {
-      "bytes": 6106189,
+      "bytes": 6156924,
       "duration": 25.667
     },
     "s02_CA.mp4": {
@@ -258,7 +258,7 @@
       "duration": 35.272
     },
     "s02_cakeE_chain.mp4": {
-      "bytes": 39570431,
+      "bytes": 39577837,
       "duration": 138.042
     },
     "s02_cakeK_CN.mp4": {
@@ -266,7 +266,7 @@
       "duration": 27.539
     },
     "s02_cc_release_chain.mp4": {
-      "bytes": 52078420,
+      "bytes": 52150686,
       "duration": 175.032
     },
     "s02_court_chain.mp4": {
@@ -342,7 +342,7 @@
       "duration": 20.0
     },
     "s02_visit_chain.mp4": {
-      "bytes": 19309623,
+      "bytes": 19333723,
       "duration": 62.856
     },
     "voyage_base.mp4": {

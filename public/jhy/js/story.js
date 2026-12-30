@@ -25,7 +25,7 @@ export const QUESTIONS = {
     timeout: -1,
     options: [
       { key: "2A", label: "指着杏花，借花点破", flag: "DAYA", next: () => "s01_AS_D" },
-      { key: "2B", label: "抬出圣人，拿御赐压他", flag: "DAYB_BLUFF", next: () => "s01_B2" },
+      { key: "2B", label: "抬出陛下，拿御赐压他", flag: "DAYB_BLUFF", next: () => "s01_B2" },
       { key: "2C", label: "低头赔笑，敬酒认个栽", flag: "DAYC_YIELD", next: () => "s01_C2" },
     ],
   },
@@ -48,7 +48,7 @@ export const QUESTIONS = {
     options: [
       { key: "1A", label: "老实戴链，跟他们走", flag: "CALM", next: (ans) => escortDest("A", ans) },
       { key: "1B", label: "扑过去求周兄作证！", flag: "BEGGED_ZHOU", next: (ans) => escortDest("B", ans) },
-      { key: "1C", label: "不服！跪雨里求见圣人", flag: "RESIST", next: () => "s02_AC" },
+      { key: "1C", label: "不服！跪雨里求见陛下", flag: "RESIST", next: () => "s02_AC" },
     ],
     timeoutNext: (ans) => escortDest("T", ans),
   },
@@ -100,7 +100,7 @@ export const BE_SPECS = {
   抗旨折骨: {
     code: "结局 01",
     title: "抗旨折骨",
-    verdict: "当街喊冤以为能惊动圣听，却忘了签下锁拿旨意的，正是圣人亲手提的朱笔。",
+    verdict: "当街喊冤以为能惊动圣听，却忘了签下锁拿旨意的，正是陛下亲手提的朱笔。",
     speaker: "传旨官",
     avatar: "chuanzhi",
     line: "旨意落了御印，闹得越响，死得越快。拖走。",
@@ -215,7 +215,7 @@ const SETTLEMENT_ARCHETYPES = [
     colophon: "吃过一次嘴快的亏，才懂官场水有多深。",
     views: [
       { speaker: "崔景衡", quote: "春宴上顺手替他解了一次围，就真把我当恩人。这种初出茅庐的书生，最好摆布。" },
-      { speaker: "周承简", quote: "那日他搬出圣人差点惹出大祸，我急得手心冒汗。幸亏后来大牢里总算扛住了。" },
+      { speaker: "周承简", quote: "那日他搬出陛下差点惹出大祸，我急得手心冒汗。幸亏后来大牢里总算扛住了。" },
     ],
   },
   {
@@ -255,7 +255,7 @@ const TRACE_LINES = {
   HONEST_POOR: "兜里只剩十文饭钱，大大方方约喜差领俸再请酒。",
   INNKEEPER_PAY: "拿探花匾额反将一军，逼势利掌柜当街掏出一贯喜钱。",
   DAYA: "春宴上指着早春杏花借花点破，当众呛得世家同科哑口无言。",
-  DAYB_BLUFF: "春宴上搬出圣人压人反被扣帽，险些下不来台，错把崔景衡解围当了真恩情。",
+  DAYB_BLUFF: "春宴上搬出陛下压人反被扣帽，险些下不来台，错把崔景衡解围当了真恩情。",
   DAYC_YIELD: "春宴上顾忌世家低头赔笑认栽，躲过一时冲突，却叫满桌寒门暗暗失望。",
   "reply-b": "春宴上酒泼豪门地契，彻底不留退路。",
   "reply-c": "当众婉拒豪门重金红帖，守住了河源妻女。",
@@ -659,7 +659,7 @@ export const STORYLINE_TABS = [
         jump: { node: "s01_act2_feast", start: 95.0, answers: { "S01-Q1": 0 } },
         options: [
           { label: "指着杏花，借花点破", jump: { node: "s01_AS_D", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0 } } },
-          { label: "抬出圣人，拿御赐压他", jump: { node: "s01_B2", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 1 } } },
+          { label: "抬出陛下，拿御赐压他", jump: { node: "s01_B2", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 1 } } },
           { label: "低头赔笑，敬酒认个栽", jump: { node: "s01_C2", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 2 } } },
         ],
       },
@@ -700,7 +700,7 @@ export const STORYLINE_TABS = [
         options: [
           { label: "老实戴链，跟他们走", jump: { node: "s02_escort_A", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 0 } } },
           { label: "扑过去求周兄作证！", jump: { node: "s02_escort_B", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 1 } } },
-          { label: "不服！跪雨里求见圣人", ending: "抗旨折骨", jump: { node: "s02_AC", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 2 } } },
+          { label: "不服！跪雨里求见陛下", ending: "抗旨折骨", jump: { node: "s02_AC", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 2 } } },
           { label: "愣在雨里（超时）", jump: { node: "s02_escort_T", start: 0, answers: { "S01-Q1": 0, "S01-Q2": 0, "S01-Q3": 1, "S02-Q1": 3 } } },
         ],
       },

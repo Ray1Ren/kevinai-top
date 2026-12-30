@@ -2,7 +2,7 @@
  * 《镜花缘 · 序章》界面控制器
  */
 
-import { STORYLINE_TABS } from "./story.js?v=coin22";
+import { STORYLINE_TABS } from "./story.js?v=title31";
 import { assetUrl } from "./media.js?v=cold25";
 
 function fmtTime(sec) {
