@@ -448,6 +448,7 @@ export class MediaEngine {
     this.onEnded = null;
     this.overlayFile = "";
     this.overlayActive = false;
+    this.memoryWait = 0;
     this._bufTimer = null;
     this._unlocked = false;
 
@@ -532,8 +533,7 @@ export class MediaEngine {
     this.video.defaultPlaybackRate = rate;
   }
 
-  holdCurrentFrame() {
-    const v = this.video;
+  holdCurrentFrame(v = this.video) {
     if (v.readyState >= 2 && v.videoWidth > 0) {
       this.holdCanvas.width = v.videoWidth;
       this.holdCanvas.height = v.videoHeight;
@@ -728,11 +728,16 @@ export class MediaEngine {
     });
   }
 
-  seekTo(targetSec) {
+  seekTo(targetSec, plan) {
     const v = this.video;
     if (!Number.isFinite(v.duration) || v.duration <= 0) return;
     const clamped = Math.max(0, Math.min(targetSec, Math.max(0, v.duration - 0.05)));
     try {
+      // Keep the *visible* frame across a seek into a conditional cut. The
+      // main video alone can show the opposite answer while the layer loads.
+      if (plan?.videoOverlays.some(s => clamped >= s.start && clamped < s.end)) {
+        this.waitForMemory(true);
+      }
       v.currentTime = clamped;
     } catch (_) {}
   }
@@ -744,6 +749,7 @@ export class MediaEngine {
   }
 
   async resume() {
+    if (this.memoryWait) return;
     this.video.muted = this.muted;
     this.video.playbackRate = this.rate;
     try {
@@ -760,7 +766,51 @@ export class MediaEngine {
     video.load();
   }
 
-  syncVoyageOverlay(plan, t, playing) {
+  waitForMemory(safeFrame) {
+    if (!this.memoryWait) {
+      this.memoryWait = performance.now();
+      this.memoryRetry = this.memoryWait;
+      const shown = this.overlayActive ? this.overlay : this.video;
+      if (safeFrame && shown.readyState >= 2) {
+        this.holdCurrentFrame(shown);
+      } else {
+        // A cold seek may have no decoded frame from before the cut.
+        const c = this.holdCanvas;
+        c.width = 16; c.height = 9;
+        c.getContext("2d").fillRect(0, 0, c.width, c.height);
+        c.classList.remove("is-hidden");
+      }
+      this.pause();
+    }
+    // Back off if a transient media request failed. The HUD remains usable
+    // for a new seek, pause, storyline or home while the clock is held.
+    if (this.overlay.error && performance.now() - this.memoryRetry >= 3000) {
+      this.memoryRetry = performance.now();
+      this.mountMemory(this.overlay, this.overlayFile);
+    }
+    if (performance.now() - this.memoryWait > 150) this.bufferEl.classList.remove("is-hidden");
+  }
+
+  finishMemoryWait(resume) {
+    if (!this.memoryWait) return;
+    this.memoryWait = 0;
+    this.clearHold();
+    this.bufferEl.classList.add("is-hidden");
+    if (resume) this.resume();
+  }
+
+  syncVoyageOverlay(plan, t, playing, resume) {
+    this.paintMemory(plan, t, playing);
+    const slot = plan.videoOverlays.find(s => t >= s.start - 0.065 && t < s.end);
+    const before = slot && t < slot.start;
+    if (slot && (before ? this.overlay.readyState < 2 : !this.overlayActive || (this.memoryWait && this.overlay.seeking))) {
+      this.waitForMemory(before);
+    } else {
+      this.finishMemoryWait(resume);
+    }
+  }
+
+  paintMemory(plan, t, playing) {
     const slots = plan?.videoOverlays || [];
     const i = slots.findIndex(s => t >= s.start - 2.5 && t < s.end);
     if (i < 0) return this.hideOverlay();
@@ -788,6 +838,10 @@ export class MediaEngine {
     }
 
     const v = this.overlay;
+    if (!v.readyState && !v.src.startsWith("blob:") && this.preloader.has(mediaUrl(slot.file))) {
+      // A Range request can lag behind the completed whole-file prefetch.
+      this.mountMemory(v, slot.file);
+    }
     if (t < slot.start) {
       this.hideOverlay();
       if (v.readyState && !v.seeking && v.currentTime > 0.01) v.currentTime = 0;
@@ -811,6 +865,7 @@ export class MediaEngine {
   }
 
   hideOverlay(release = false) {
+    if (release) this.finishMemoryWait(false);
     if (!this.overlay.paused) this.overlay.pause();
     if (this.overlayActive) this.overlay.classList.add("is-hidden");
     this.overlayActive = false;

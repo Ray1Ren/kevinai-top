@@ -10,8 +10,8 @@ import {
   getVoyagePlan,
   applyManifestOffsets,
 } from "./story.js?v=pen16";
-import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=swap18";
-import { UIController } from "./ui.js?v=swap18";
+import { MediaEngine, assetUrl, mediaUrl } from "./media.js?v=memory22";
+import { UIController } from "./ui.js?v=memory22";
 
 const SOUND_KEY = "jhy_prologue_sound";
 const SAVE_KEY = "jhy_prologue_v2_save";
@@ -453,7 +453,7 @@ class PrologueApp {
     const dur = this.media.duration;
     if (dur <= 0) return;
     const target = ratio * dur;
-    this.media.seekTo(target);
+    this.media.seekTo(target, this.voyagePlan);
     this.ui.updateProgress(target, dur);
     if (!scrubbing && !this.paused && this.media.paused) {
       this.media.resume();
@@ -943,8 +943,8 @@ class PrologueApp {
       this.ui.setLyric(lyr);
       const advancing = !this.paused && !this.media.paused && !this.ui.isScrubbing &&
         !this.media.video.seeking && this.media.video.readyState >= 3;
-      this.media.syncVoyageOverlay(this.voyagePlan, t, advancing);
-      this.media.audio.syncVoyageAudio(this.voyagePlan.audioOverlays, t, advancing);
+      this.media.syncVoyageOverlay(this.voyagePlan, t, advancing, !this.paused && !this.ui.isScrubbing);
+      this.media.audio.syncVoyageAudio(this.voyagePlan.audioOverlays, t, advancing && !this.media.memoryWait);
     } else {
       this.ui.setLyric(null);
     }
@@ -1040,7 +1040,7 @@ class PrologueApp {
           if (opts.answers) this.answers = { ...this.answers, ...opts.answers };
           return this.enterNode(nodeId, { start: opts.start || 0, holdFrame: false, firstEntry: Boolean(opts.firstEntry) });
         },
-        seek: (sec) => this.media.seekTo(sec),
+        seek: (sec) => this.media.seekTo(sec, this.voyagePlan),
       }),
     });
   }
