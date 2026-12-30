@@ -135,18 +135,42 @@ class PrologueApp {
   }
 
   async boot() {
+    this.bootFailed = false;
     this.ui.renderHome({ hasProgress: Boolean(this.savedState), muted: this.muted, ready: false });
 
     // Start ambient home video cleanly
     this.els.homeVideo.addEventListener("playing", () => this.els.homeVideo.classList.add("is-live"), { once: true });
     this.syncHome();
 
-    // Preload opening video before enabling Start button
-    const [subs, lyr, mani] = await Promise.all([
-      fetch(assetUrl("data/subtitles.json")).then((r) => r.json()),
-      fetch(assetUrl("data/lyrics.json")).then((r) => r.json()),
-      fetch(assetUrl("data/manifest.json")).then((r) => r.json()),
-    ]);
+    // Retry only the missing sheet, once. A rejected startup promise used
+    // to leave the Start button disabled for the lifetime of the page.
+    const loadSheet = (url) => {
+      const read = async (cache) => {
+        const response = await fetch(url, { cache });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      };
+      return read("default").catch(() => read("reload"));
+    };
+    let sheets;
+    try {
+      sheets = await Promise.all([
+        loadSheet(assetUrl("data/subtitles.json")),
+        loadSheet(assetUrl("data/lyrics.json")),
+        loadSheet(assetUrl("data/manifest.json")),
+      ]);
+    } catch {
+      this.bootFailed = true;
+      if (this.storylineOpen || this.screen !== "home") {
+        this.storylineOpen = false;
+        this.goHome();
+      }
+      const start = this.els.homeLayer.querySelector('[data-act="start"]');
+      start.disabled = false;
+      start.textContent = "重新载入";
+      return;
+    }
+    const [subs, lyr, mani] = sheets;
     this.subtitles = subs;
     this.lyrics = lyr.voyage || [];
     this.manifest = mani;
@@ -316,6 +340,7 @@ class PrologueApp {
   }
 
   handleStart() {
+    if (this.bootFailed) return this.boot();
     this.media.unlockFromGesture();
     this.media.audio.stopHomeBgm();
     if (this.savedState && NODES[this.savedState.nodeId]) {
@@ -327,6 +352,7 @@ class PrologueApp {
   }
 
   startNewRun() {
+    if (this.bootFailed) return this.boot();
     this.media.unlockFromGesture();
     this.media.audio.stopHomeBgm();
     this.answers = {};
@@ -885,6 +911,7 @@ class PrologueApp {
   }
 
   openStoryline() {
+    if (this.bootFailed) return this.boot();
     this.media.unlockFromGesture();
     this.storylineOpen = true;
     this.syncPenClock();
