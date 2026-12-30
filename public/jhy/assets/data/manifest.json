@@ -1,5 +1,5 @@
 {
-  "version": "2.22.12-24fps-8bit",
+  "version": "2.22.13-24fps-8bit",
   "mergedOffsets": {
     "s01_act1_open": {
       "H_WAR": 0.0,
@@ -198,15 +198,15 @@
       "duration": 73.542
     },
     "s01_TA_AT.mp4": {
-      "bytes": 10604494,
+      "bytes": 11432708,
       "duration": 41.75
     },
     "s01_TB_AT.mp4": {
-      "bytes": 11374612,
+      "bytes": 12198988,
       "duration": 44.333
     },
     "s01_TC_CT.mp4": {
-      "bytes": 14792575,
+      "bytes": 15614073,
       "duration": 58.333
     },
     "s01_WK_wait.m4a": {
@@ -222,11 +222,11 @@
       "duration": 125.833
     },
     "s01_act2_feast.mp4": {
-      "bytes": 46163213,
+      "bytes": 50763012,
       "duration": 169.042
     },
     "s01_dusk_to_dawn.mp4": {
-      "bytes": 26740833,
+      "bytes": 30513832,
       "duration": 113.333
     },
     "s02_AC.mp4": {
@@ -266,7 +266,7 @@
       "duration": 27.539
     },
     "s02_cc_release_chain.mp4": {
-      "bytes": 46067941,
+      "bytes": 46907142,
       "duration": 175.032
     },
     "s02_court_chain.mp4": {
@@ -318,7 +318,7 @@
       "duration": 10.167
     },
     "s02_rain.mp4": {
-      "bytes": 39445320,
+      "bytes": 40474915,
       "duration": 115.832
     },
     "s02_resist.mp4": {
@@ -342,7 +342,7 @@
       "duration": 20.0
     },
     "s02_visit_chain.mp4": {
-      "bytes": 13169579,
+      "bytes": 15452300,
       "duration": 62.856
     },
     "voyage_base.mp4": {
